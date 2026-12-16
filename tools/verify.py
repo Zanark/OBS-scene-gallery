@@ -195,7 +195,19 @@ def check_widget_css(css, gaming):
 
 def check_gallery(out, html):
     streaming = html.split('<section id="streaming"', 1)[1].split('id="recording"', 1)[0]
-    assert all(f'id="{slug}"' in streaming for slug in PACKS)
+    cards = re.findall(r'<a class="collection-card" id="([^"]+)" href="([^"]+)"', streaming)
+    assert len(cards) == len(PACKS) and {slug for slug, _ in cards} == PACKS.keys()
+    assert "<article" not in html, "The landing page lists collections, not individual scenes."
+    pages = {}
+    for slug, href in cards:
+        page = out / slug / "index.html"
+        assert href == versioned_url(out, page), slug
+        font = markup.escape(TYPE_FAMILIES[PACKS[slug]["typeface"]])
+        assert f'--collection-font: {font}' in streaming.split(f'id="{slug}"', 1)[1].split(">", 1)[0], slug
+        pages[slug] = page.read_text(encoding="utf-8")
+        assert f'<h1>{markup.escape(PACKS[slug]["name"])}</h1>' in pages[slug], slug
+        assert 'href="../index.html#collections"' in pages[slug], slug
+        assert f'href="../{versioned_url(out, out / "gallery.css")}"' in pages[slug], slug
     assert 'No dedicated recording collections are published yet.' in html
     assert versioned_url(out, out / "chat-preview.html") in html
     assert versioned_url(out, out / "gallery.css") in html
@@ -206,8 +218,14 @@ def check_gallery(out, html):
     expected = {f"{slug}-{path.stem}" for slug in PACKS for path in (out / slug).glob("*.webp")}
     assert len(data["scenes"]) == len(scenes) and scenes.keys() == expected
     assert data["default"] in scenes and set(data["messages"]) == {"twitch", "youtube"}
+    for slug, page in pages.items():
+        ids = re.findall(r'<article id="([^"]+)">', page)
+        expected_ids = {id_ for id_ in expected if id_.startswith(f"{slug}-")}
+        assert set(ids) == expected_ids and len(ids) == len(expected_ids), slug
     demo_url = versioned_url(out, out / "chat-preview.html")
     for id_, scene in scenes.items():
+        slug = next(slug for slug in PACKS if id_.startswith(f"{slug}-"))
+        detail = pages[slug]
         assert f'<option value="{id_}">' in demo, id_
         assert set(scene["stills"]) == {"twitch", "youtube"}, id_
         ready = any(id_ == f"{slug}-{key}" for slug in PACKS for key in CHAT_TOPS[slug])
@@ -222,13 +240,17 @@ def check_gallery(out, html):
                 preview.verify()
         for platform in scene["stills"]:
             target = f"{demo_url}&scene={id_}&platform={platform}"
-            assert f'href="{markup.escape(target)}"' in html, target
-        assert f'src="{scene["stills"]["twitch"]}"' in html, id_
+            assert f'href="../{markup.escape(target)}"' in detail, target
+        assert f'src="../{scene["stills"]["twitch"]}"' in detail, id_
     for path in ("gallery.css", "chat-preview.css", "chat-preview.js", "chat-widget.css", "chat-widget.js"):
         assert versioned_url(out, out / path) in demo, path
     check_widget_css((out / "chat-widget.css").read_bytes(), gaming=True)
     for dest, source in (("chat-widget.js", CHAT_DIR / "widget.js"), ("chat-font-license.txt", ART_DIR / "OFL-Oxanium.txt")):
         assert (out / dest).read_bytes() == source.read_text(encoding="utf-8").encode(), dest
+    font = out / "Oxanium.ttf"
+    assert font.read_bytes() == (ART_DIR / font.name).read_bytes()
+    assert versioned_url(out, font) in (out / "gallery.css").read_text(encoding="utf-8")
+    return pages
 
 
 def verify(out, slug, pack, html):
@@ -349,14 +371,14 @@ def verify(out, slug, pack, html):
                     assert page.rect.contains(fitz.Rect(block[:4])), (slug, idx, block)
         for webp in dest.glob("*.webp"):
             url = versioned_url(out, webp)
-            assert f'href="{url}"' in html, url
+            assert f'href="../{url}"' in html, url
             with Image.open(webp) as preview:
                 assert preview.size == (1280, 720)
                 preview.verify()
         assert len(list(dest.glob("*.webp"))) == len(order)
         for file in (archive, path):
             url = versioned_url(out, file)
-            assert f'href="{url}"' in html, url
+            assert f'href="../{url}"' in html, url
     extra = f", {compared} original items checked including square VTuber transforms" if compared else ""
     print(f"{slug}: {len(order)} scenes, package, PDF and gallery verified{extra}")
 
@@ -366,6 +388,6 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, default=ROOT / "docs")
     args = parser.parse_args()
     html = (args.out / "index.html").read_text(encoding="utf-8")
-    check_gallery(args.out, html)
+    pages = check_gallery(args.out, html)
     for slug, pack in PACKS.items():
-        verify(args.out, slug, pack, html)
+        verify(args.out, slug, pack, pages[slug])

@@ -16,10 +16,21 @@
   <main>
     <section class="hero" aria-labelledby="headline">
       <p class="eyebrow">THE BROADCAST KITS / EDITION 02</p>
-      <h1 id="headline">A stage for<br>your next stream.</h1>
-      <p class="lede">Preview three importable OBS collections: Game Night for full-screen play, Certz Desk for a certification expedition, and KardboardCode for live coding. Download the artwork and collection together, and follow the illustrated manuals.</p>
-      <a class="download" href="#collections">Explore the scenes</a>
+      <h1 id="headline">A stage for your next stream.</h1>
+      <p class="lede">Choose an OBS collection to see its scenes in use and download the pack and illustrated manual.</p>
     </section>
+    <div id="collections" class="collection-picker">
+      <section id="streaming" aria-labelledby="streaming-title">
+        <h2 id="streaming-title">Streaming</h2>
+        <div class="collection-grid">
+          <!-- PACKS -->
+        </div>
+      </section>
+      <section class="setup" id="recording" aria-labelledby="recording-title">
+        <h2 id="recording-title">Recording</h2>
+        <p>No dedicated recording collections are published yet.</p>
+      </section>
+    </div>
     <section class="setup" id="import" aria-labelledby="import-title">
       <h2 id="import-title">From ZIP to OBS</h2>
       <ol>
@@ -28,21 +39,10 @@
         <li><strong>Import.</strong> Use <strong>Scene Collection &gt; Import</strong> in OBS. Set your base canvas to 1920 × 1080; choose your own capture windows and audio before going live.</li>
         <li><strong>Connect chat.</strong> Paste your own hosted chat-box URL into the shared <strong>Live Chat</strong> Browser Source and turn on its eye in the scenes you want. The ZIP also includes a themed StreamElements widget and setup guide.</li>
       </ol>
-      <p>The scene cards use fictional gameplay, study and coding material so you can see an occupied layout. Each has Twitch and YouTube examples and a separate Import state image. No real account, stream footage, or private capture is shown. Game Capture and the pre-positioned Window Capture sources are for Windows OBS; other platforms need their own capture sources.</p>
+      <p><a href="__CHAT_PREVIEW__">Try the Twitch and YouTube scene examples</a>. Chat-ready scenes roll sample messages; clean scenes stay chat-free on both. The imports start with chat off.</p>
+      <p>Game Capture and the pre-positioned Window Capture sources are for Windows OBS; other platforms need their own capture sources.</p>
     </section>
-    <div id="collections">
-      <section id="streaming" aria-labelledby="streaming-title">
-        <h2 id="streaming-title">Streaming</h2>
-        <nav aria-label="Streaming packs"><a href="#certz-desk">Certz Desk</a><a href="#kardboard-code">KardboardCode</a><a href="#gaming">Game Night</a></nav>
-        <p><a href="__CHAT_PREVIEW__">Try the Twitch and YouTube scene examples</a>. Chat-ready scenes roll sample messages; clean scenes stay chat-free on both. The imports start with chat off.</p>
-        <!-- PACKS -->
-      </section>
-      <section class="setup" id="recording" aria-labelledby="recording-title">
-        <h2 id="recording-title">Recording</h2>
-        <p>No dedicated recording collections are published yet.</p>
-      </section>
-    </div>
   </main>
-  <footer><p>OBS Scene Gallery · Independent project, not affiliated with OBS Studio or credential issuers.</p></footer>
+  <footer><p>OBS Scene Gallery · Independent project, not affiliated with OBS Studio or credential issuers. <a href="chat-font-license.txt">Oxanium license</a>.</p></footer>
 </body>
 </html>

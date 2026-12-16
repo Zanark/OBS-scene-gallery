@@ -5,6 +5,7 @@
 *.webp binary
 *.ttf binary
 docs/*.html text eol=lf
+docs/**/*.html text eol=lf
 docs/*.css text eol=lf
 docs/*.js text eol=lf
 docs/*.txt text eol=lf

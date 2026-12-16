@@ -1,12 +1,12 @@
 # OBS Scene Gallery
 
-Collections are organized into [Streaming](Streaming/README.md) and [Recording](Recording/README.md). All three existing 1080p packs are Streaming releases. No dedicated Recording pack is published yet. [Browse the gallery](https://zanark.github.io/OBS-scene-gallery/).
+Collections are organized into [Streaming](Streaming/README.md) and [Recording](Recording/README.md). Pick a collection card on the [gallery homepage](https://zanark.github.io/OBS-scene-gallery/) to open its scenes, Twitch and YouTube examples, download, and manual. All three current 1080p packs are Streaming releases; no dedicated Recording pack is published yet.
 
 | Collection | Download | Manual |
 |---|---|---|
-| **Certz Desk: Badge Expedition** — a starting camp, route map, study and lab layouts, practice, badge reveal, break and wrap | [ZIP](docs/certz-desk.zip) | [Illustrated PDF](docs/certz-desk/manual.pdf) |
-| **KardboardCode: Workshop Edition** — 11 imported layouts with original source bindings and filters and square VTuber views, plus 8 Workshop scenes wired to the same LeetCode, Paint and Obsidian sources | [ZIP](docs/kardboard-code.zip) | [Illustrated PDF](docs/kardboard-code/manual.pdf) |
-| **Game Night** — unbranded Windows Game Capture with clean, facecam and side-chat layouts, plus five original arcade-themed holding screens | [ZIP](docs/gaming.zip) | [Illustrated PDF](docs/gaming/manual.pdf) |
+| **[Certz Desk: Badge Expedition](https://zanark.github.io/OBS-scene-gallery/certz-desk/)** — a starting camp, route map, study and lab layouts, practice, badge reveal, break and wrap | [ZIP](docs/certz-desk.zip) | [Illustrated PDF](docs/certz-desk/manual.pdf) |
+| **[KardboardCode: Workshop Edition](https://zanark.github.io/OBS-scene-gallery/kardboard-code/)** — 11 imported layouts with original source bindings and filters and square VTuber views, plus 8 Workshop scenes wired to the same LeetCode, Paint and Obsidian sources | [ZIP](docs/kardboard-code.zip) | [Illustrated PDF](docs/kardboard-code/manual.pdf) |
+| **[Game Night](https://zanark.github.io/OBS-scene-gallery/gaming/)** — unbranded Windows Game Capture with clean, facecam and side-chat layouts, plus five original arcade-themed holding screens | [ZIP](docs/gaming.zip) | [Illustrated PDF](docs/gaming/manual.pdf) |
 
 ![Game Night Starting Soon with an original controller illustration in a square glass panel](docs/gaming/starting-soon.webp)
 

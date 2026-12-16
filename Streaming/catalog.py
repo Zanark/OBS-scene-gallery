@@ -6,6 +6,7 @@ PACKS = {
         "brand": "CERTZ DESK",
         "tagline": "Study the map. Practice the skill. Earn the badge.",
         "typeface": "light",
+        "cover": "study-desk",
         "colors": ("#0A1A33", "#14396B", "#F5CB76", "#5BC8F5", "#F2F6FF"),
         "theme": {
             "base": ("#0A1A33", "#163E74"),
@@ -29,6 +30,7 @@ PACKS = {
         "brand": "KARDBOARDCODE",
         "tagline": "A late-night workshop for thinking in public.",
         "typeface": "mono",
+        "cover": "lc-daily",
         "colors": ("#0F2A22", "#2CC58C", "#F1BE80", "#4CE9A5", "#F4FFF9"),
         "theme": {
             "base": ("#4CE9A5", "#2CC58C"),
@@ -52,6 +54,7 @@ PACKS = {
         "brand": "GAME NIGHT",
         "tagline": "Play takes the whole screen.",
         "typeface": "gaming",
+        "cover": "gameplay-chat",
         "colors": ("#101724", "#1B2942", "#76EEFF", "#FFD079", "#F4F7FF"),
         "theme": {
             "base": ("#101724", "#1B2942"),

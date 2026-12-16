@@ -1,3 +1,9 @@
+@font-face {
+  font-family: Oxanium;
+  src: url("Oxanium.ttf?v=2ce01d946e1e1ffc") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
 :root {
   color-scheme: dark;
   --ink: #eaf3ec;
@@ -16,20 +22,37 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #ffd282; outline-off
 .skip:focus { transform: none; background: var(--base); padding: 1rem; z-index: 1; }
 .mast, main, footer { padding-inline: clamp(1rem, 5vw, 4rem); max-width: 1540px; margin-inline: auto; }
 .mast { display: flex; justify-content: space-between; gap: .75rem 2rem; flex-wrap: wrap; padding-block: 1.15rem; }
-.mast span, .eyebrow { font-weight: 750; letter-spacing: .16em; font-size: .79rem; }
+.mast span, .brand, .eyebrow { font-weight: 750; letter-spacing: .16em; font-size: .79rem; }
+.brand { color: var(--ink); text-decoration: none; }
 nav, .actions, .swatches { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; }
-.hero { border: 1px solid var(--line); padding: clamp(1.25rem, 6vw, 5rem); background: linear-gradient(90deg, #101a17 6%, #101a17d9 45%, #101a1778), url("hero.webp") right center / cover; }
+.hero { border: 1px solid var(--line); padding: clamp(1.15rem, 3vw, 2.75rem); background: linear-gradient(90deg, #101a17 6%, #101a17d9 45%, #101a1778), url("hero.webp") right center / cover; }
 .hero h1, h2, h3 { font-family: Georgia, serif; line-height: 1.1; font-weight: 500; margin: .35em 0; }
-.hero h1 { font-size: clamp(2.8rem, 7.5vw, 7rem); }
+.hero h1 { font-size: clamp(2.45rem, 5vw, 4.65rem); }
 .lede { max-width: 39rem; font-size: clamp(1rem, 1.5vw, 1.23rem); }
 .eyebrow { color: var(--accent); }
 .download { display: inline-block; font-weight: 750; text-decoration: none; border-radius: .3rem; padding: .65rem 1rem; background: var(--accent); color: #0e2018; }
 .download:hover { background: #d3ffe6; }
 .setup { margin-block: 2rem 4rem; border-block: 1px solid var(--line); padding-block: 1rem; }
 .setup li { padding-inline-start: .25rem; }
-.collection { margin-block: 3rem 5rem; scroll-margin-top: 1rem; }
-.collection h2 { font-size: clamp(1.85rem, 4.5vw, 3.8rem); }
-.collection header { margin-block-end: 1.4rem; }
+.collection-picker { margin-block-start: 2rem; }
+.collection-picker h2 { font-size: clamp(1.8rem, 3.5vw, 2.75rem); }
+.collection-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+.collection-card { display: flex; flex-direction: column; font-family: var(--collection-font); color: var(--ink); text-decoration: none; border: 1px solid var(--line); background: var(--panel); scroll-margin-top: 1rem; }
+.collection-card:hover { border-color: var(--collection-accent); }
+.collection-card img { display: block; width: 100%; height: auto; border-block-end: 1px solid var(--line); }
+.collection-card div { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 1rem 1.15rem; }
+.collection-card h3, .collection h1, .collection h2, .collection article :is(h3, h4) { font-family: var(--collection-font); font-weight: var(--collection-title-weight); line-height: 1.12; }
+.collection-card h3 { font-size: clamp(1.55rem, 2.8vw, 2.1rem); }
+.collection-card p { margin: .25rem 0 1rem; color: var(--dim); }
+.collection-card .eyebrow, .collection-intro .eyebrow { color: var(--collection-accent); }
+.collection-cta { margin-top: auto; color: var(--collection-accent); font-weight: 650; }
+.collection { margin-block: 1rem 4rem; }
+.collection h1 { margin: .2em 0; font-size: clamp(2.3rem, 4.9vw, 4.1rem); }
+.collection h2 { font-size: clamp(1.8rem, 3.5vw, 2.75rem); }
+.collection-intro { border-block-end: 1px solid var(--line); padding-block-end: 1.35rem; margin-block-end: 1.75rem; }
+.collection-intro .lede { max-width: 65ch; font-size: 1rem; }
+.collection-tagline { font-family: var(--collection-font); font-size: 1.35rem; margin: .5em 0; color: var(--collection-accent); }
+.collection #scenes { scroll-margin-top: 1rem; }
 .swatches { gap: .5rem; margin-block: 1rem; }
 .swatches span { display: inline-flex; gap: .4rem; align-items: center; font: .78rem monospace; background: var(--panel); padding: .4rem; border: 1px solid var(--line); }
 .swatches span::before { content: ""; width: .9rem; height: .9rem; border: 1px solid var(--dim); background: var(--swatch); }
@@ -40,7 +63,7 @@ article { border: 1px solid var(--line); background: var(--panel); overflow: cli
 article a { display: block; }
 article img { display: block; width: 100%; height: auto; }
 article div { padding: .95rem 1rem 1.1rem; }
-article h3 { font-size: 1.65rem; }
+article :is(h3, h4) { font-size: 1.65rem; margin: .35em 0; }
 article p { margin: .25rem 0; color: var(--dim); }
 article .eyebrow { color: var(--accent); }
 footer { color: var(--dim); padding-block: 1rem; border-top: 1px solid var(--line); }

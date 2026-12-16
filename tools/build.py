@@ -400,23 +400,33 @@ def wrapped(pdf, text, x, y, width, size=12, face="Helvetica", step=17):
     return y - step
 
 
+def example_paths(dest, key, rail):
+    base = dest / "examples" / f"{key}.webp"
+    return base, {p: base.with_stem(f"{key}-{p}") if rail else base for p in CHAT_EXAMPLES}
+
+
+def describe_legacy(name):
+    base = name.replace(STREAM_SUFFIX, "")
+    stream_layout = name.endswith(STREAM_SUFFIX)
+    key = "legacy-" + slugify(name.replace(STREAM_SUFFIX, " stream"))
+    phase = "STREAM LAYOUT" if stream_layout else "YOUR COLLECTION"
+    how = LEGACY_NOTES["stream" if stream_layout else base].format(scene=base)
+    return key, phase, how
+
+
 def scene_examples(dest, slug, pack, key, image, rail=None):
-    examples = dest / "examples"
-    examples.mkdir(exist_ok=True)
-    base = examples / f"{key}.webp"
+    base, variants = example_paths(dest, key, rail)
+    base.parent.mkdir(exist_ok=True)
 
     def save(frame, path):
         frame.convert("RGB").resize((1280, 720), Image.Resampling.LANCZOS).save(path, quality=89, method=6)
 
     save(image, base)
-    variants = dict.fromkeys(CHAT_EXAMPLES, base)
     if rail:
         _, accent, row = CHAT_STYLES[slug]
-        for platform in variants:
-            path = examples / f"{key}-{platform}.webp"
+        for platform, path in variants.items():
             save(chat_example(image, chat_viewport(rail), partial(scene_font, pack), accent, row, platform), path)
-            variants[platform] = path
-    return base, variants
+    return variants
 
 
 def example_query(slug, key, platform):
@@ -587,18 +597,13 @@ def build_pack(out, slug, pack, scratch):
         total += len(snapshot["scene_order"])
         for name in snapshot["scene_order"]:
             scene = lookup[by_name[name]["uuid"]]
-            key = "legacy-" + slugify(name.replace(STREAM_SUFFIX, " stream"))
+            key, phase, how = describe_legacy(name)
             preview = dest / f"{key}.webp"
             legacy_preview(pack, scene, lookup, assets).resize((1280, 720), Image.Resampling.LANCZOS).save(preview, quality=88, method=6)
-            example_base, examples = scene_examples(dest, slug, pack, key, legacy_preview(pack, scene, lookup, assets, sample=True))
-            base = name.replace(STREAM_SUFFIX, "")
-            stream_layout = name.endswith(STREAM_SUFFIX)
-            how = LEGACY_NOTES["stream" if stream_layout else base].format(scene=base)
+            examples = scene_examples(dest, slug, pack, key, legacy_preview(pack, scene, lookup, assets, sample=True))
             order.append({"name": name})
             entries.append({
-                "key": key, "name": name, "phase": "STREAM LAYOUT" if stream_layout else "YOUR COLLECTION",
-                "how": how, "preview": preview, "group": "legacy",
-                "example_base": example_base, "examples": examples,
+                "key": key, "name": name, "phase": phase, "how": how, "preview": preview, "examples": examples,
                 "caption": "The original source bindings remain, with square VTuber bounds. The picture uses fictional captures and the supplied KC portrait.",
                 "elements": [legacy_element(it, lookup[it["source_uuid"]]) for it in scene["settings"]["items"]],
             })
@@ -701,14 +706,13 @@ def build_pack(out, slug, pack, scratch):
             caption = "The OBS import keeps captures and chat hidden until configured and shown."
         preview = dest / f"{key}.webp"
         preview_image.convert("RGB").resize((1280, 720), Image.Resampling.LANCZOS).save(preview, quality=90, method=6)
-        example_base, examples = scene_examples(dest, slug, pack, key, program, rail)
+        examples = scene_examples(dest, slug, pack, key, program, rail)
         src = source(slug, name, "scene", {"custom_size": False, "id_counter": len(items), "items": items})
         sources.append(src)
         order.append({"name": name})
         entries.append({
             "key": key, "name": name, "phase": phase, "how": how, "preview": preview, "elements": elements,
-            "example_base": example_base, "examples": examples,
-            "group": "new", "caption": caption, "chat": rail is not None,
+            "examples": examples, "caption": caption, "chat": rail is not None,
         })
 
     initial = order[0]["name"]
@@ -752,11 +756,29 @@ def build_pack(out, slug, pack, scratch):
             add("chat/OFL-Oxanium.txt", FONT_LICENSE.read_bytes())
         for path in sorted(assets.iterdir()):
             add(f"assets/{path.name}", path.read_bytes())
-    return entries, hashlib.sha256(archive.read_bytes()).hexdigest()
 
 
-def build_gallery(out, packs):
+def gallery_entries(out, slug, pack):
+    authored = [(key, name, phase, how, "new") for key, name, phase, _, how, *_ in pack["scenes"]]
+    legacy = []
+    if slug == "kardboard-code":
+        snapshot, _, _ = load_legacy()
+        for name in snapshot["scene_order"]:
+            key, phase, how = describe_legacy(name)
+            legacy.append((key, name, phase, how, "legacy"))
+    dest = out / slug
+    for key, name, phase, how, group in legacy + authored:
+        rail = chat_rail(slug, key)
+        base, examples = example_paths(dest, key, rail)
+        yield {
+            "key": key, "name": name, "phase": phase, "how": how, "group": group,
+            "preview": dest / f"{key}.webp", "example_base": base, "examples": examples, "rail": rail,
+        }
+
+
+def build_gallery(out):
     e = html.escape
+    packs = {slug: list(gallery_entries(out, slug, pack)) for slug, pack in PACKS.items()}
 
     def asset_url(path):
         digest = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
@@ -765,19 +787,22 @@ def build_gallery(out, packs):
     def publish_text(name, text):
         (out / name).write_text(text, encoding="utf-8", newline="\n")
 
-    for name in ("gallery.css", "chat-preview.css", "chat-preview.js"):
+    (out / OXANIUM.name).write_bytes(OXANIUM.read_bytes())
+    gallery_css = (ROOT / "web" / "gallery.css").read_text(encoding="utf-8")
+    publish_text("gallery.css", gallery_css.replace("__OXANIUM__", asset_url(out / OXANIUM.name)))
+    for name in ("chat-preview.css", "chat-preview.js"):
         publish_text(name, (ROOT / "web" / name).read_text(encoding="utf-8"))
     publish_text("chat-widget.css", widget_css(gaming=True).decode("utf-8").replace("\r\n", "\n"))
     publish_text("chat-widget.js", (CHAT / "widget.js").read_text(encoding="utf-8"))
     publish_text("chat-font-license.txt", FONT_LICENSE.read_text(encoding="utf-8"))
     scenes, groups = [], []
-    for slug, (entries, _) in packs.items():
+    for slug, entries in packs.items():
         _, accent, row = CHAT_STYLES[slug]
         face = TYPE_FAMILIES[PACKS[slug]["typeface"]]
         options = []
         for entry in entries:
             id_ = f"{slug}-{entry['key']}"
-            rail = chat_rail(slug, entry["key"])
+            rail = entry["rail"]
             style = ""
             if rail:
                 x, y, w, h = chat_viewport(rail)
@@ -801,9 +826,18 @@ def build_gallery(out, packs):
     publish_text("chat-preview.html", demo)
     examples_url = asset_url(out / "chat-preview.html")
 
-    sections = []
-    for slug, (entries, checksum) in packs.items():
+    collection_template = (ROOT / "web" / "collection.html").read_text(encoding="utf-8")
+    collection_cards = []
+    for slug, entries in packs.items():
         pack = PACKS[slug]
+        archive = out / f"{slug}.zip"
+        checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
+        weight = 650 if pack["typeface"] == "gaming" else 400
+        collection_style = (f"--collection-font: {TYPE_FAMILIES[pack['typeface']]}; "
+                            f"--collection-accent: {CHAT_STYLES[slug][1]}; --collection-title-weight: {weight}")
+        meta = f"1080P / {len(entries)} SCENES / {len(CHAT_TOPS[slug])} CHAT READY"
+        has_legacy = any(entry["group"] == "legacy" for entry in entries)
+        scene_heading = "h4" if has_legacy else "h3"
         groups = []
         for group, heading in (("new", pack["new_heading"]), ("legacy", "Your earlier layouts with square VTuber views")):
             members = [(n, entry) for n, entry in enumerate(entries, 1) if entry["group"] == group]
@@ -811,33 +845,43 @@ def build_gallery(out, packs):
                 continue
             cards = []
             for n, entry in members:
-                preview_url = asset_url(entry["examples"]["twitch"])
+                preview_url = "../" + asset_url(entry["examples"]["twitch"])
                 examples = [
-                    f'<a href="{e(examples_url + "&" + example_query(slug, entry["key"], platform))}">{label}</a>'
+                    f'<a href="../{e(examples_url + "&" + example_query(slug, entry["key"], platform))}">{label}</a>'
                     for platform, label in (("twitch", "Twitch example"), ("youtube", "YouTube example"))
                 ]
-                examples.append(f'<a href="{asset_url(entry["preview"])}">Import state</a>')
+                examples.append(f'<a href="../{asset_url(entry["preview"])}">Import state</a>')
                 cards.append(
                     f'<article id="{slug}-{entry["key"]}"><a href="{preview_url}">'
                     f'<img src="{preview_url}" width="1280" height="720" loading="lazy" alt="{e(entry["name"])} with fictional program content"></a>'
                     f'<div><p class="eyebrow">{n:02d} / {e(entry["phase"])}'
-                    f'{" / CHAT READY" if entry.get("chat") else ""}</p><h3>{e(entry["name"])}</h3><p>{e(entry["how"])}</p>'
+                    f'{" / CHAT READY" if entry["rail"] else ""}</p><{scene_heading}>{e(entry["name"])}</{scene_heading}>'
+                    f'<p>{e(entry["how"])}</p>'
                     f'<p class="actions">{"".join(examples)}</p></div></article>'
                 )
-            groups.append(f'<h3 class="group">{e(heading)}</h3><div class="grid">{"".join(cards)}</div>')
+            group_title = f'<h3 class="group">{e(heading)}</h3>' if has_legacy else ""
+            groups.append(group_title + f'<div class="grid">{"".join(cards)}</div>')
         swatches = "".join(f'<span style="--swatch:{e(color)}">{e(color)}</span>' for color in pack["colors"])
-        sections.append(
-            f'<section class="collection" id="{slug}" aria-labelledby="{slug}-title"><header>'
-            f'<p class="eyebrow">1080P / {len(entries)} SCENES / {len(CHAT_TOPS[slug])} CHAT READY / WINDOWS OBS</p>'
-            f'<h2 id="{slug}-title">{e(pack["name"])}</h2><p>{e(pack["tagline"])}</p><p>{e(pack["summary"])}</p>'
-            f'<div class="actions"><a class="download" href="{slug}.zip?v={checksum[:16]}" download>Download OBS pack</a>'
-            f'<a href="{asset_url(out / slug / "manual.pdf")}">Illustrated PDF manual</a></div>'
-            f'<div class="swatches" aria-label="Color palette">{swatches}</div>'
-            f'<details><summary>ZIP checksum</summary><code>{checksum}</code></details></header>'
-            + "".join(groups) + '</section>'
+        page = (collection_template.replace("__PACK__", e(pack["name"]))
+                .replace("__SUMMARY__", e(pack["summary"]))
+                .replace("__TAGLINE__", e(pack["tagline"]))
+                .replace("__PACK_STYLE__", e(collection_style)).replace("__META__", meta)
+                .replace("__CSS__", "../" + asset_url(out / "gallery.css"))
+                .replace("__ZIP__", "../" + asset_url(archive))
+                .replace("__MANUAL__", "../" + asset_url(out / slug / "manual.pdf"))
+                .replace("__CHECKSUM__", checksum).replace("__SWATCHES__", swatches)
+                .replace("<!-- SCENES -->", "\n".join(groups)))
+        page_path = out / slug / "index.html"
+        publish_text(f"{slug}/index.html", page)
+        cover = next(entry for entry in entries if entry["key"] == pack["cover"])
+        collection_cards.append(
+            f'<a class="collection-card" id="{slug}" href="{asset_url(page_path)}" style="{e(collection_style)}">'
+            f'<img src="{asset_url(cover["examples"]["twitch"])}" width="1280" height="720" alt="">'
+            f'<div><p class="eyebrow">{meta}</p><h3>{e(pack["name"])}</h3><p>{e(pack["tagline"])}</p>'
+            f'<span class="collection-cta">View scenes <span aria-hidden="true">&rarr;</span></span></div></a>'
         )
     template = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
-    index = template.replace("<!-- PACKS -->", "\n".join(sections))
+    index = template.replace("<!-- PACKS -->", "\n".join(collection_cards))
     index = index.replace('"gallery.css"', f'"{asset_url(out / "gallery.css")}"')
     publish_text("index.html", index.replace("__CHAT_PREVIEW__", examples_url))
     background(PACKS["certz-desk"]["theme"], (1440, 810)).convert("RGB").save(out / "hero.webp", quality=88, method=6)
@@ -847,8 +891,11 @@ def build_gallery(out, packs):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / "docs")
+    parser.add_argument("--gallery-only", action="store_true", help="Update the site using the packs and images already in --out.")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="obs-gallery-") as directory:
-        scratch = Path(directory)
-        build_gallery(args.out, {slug: build_pack(args.out, slug, pack, scratch) for slug, pack in PACKS.items()})
+    if not args.gallery_only:
+        with tempfile.TemporaryDirectory(prefix="obs-gallery-") as directory:
+            for slug, pack in PACKS.items():
+                build_pack(args.out, slug, pack, Path(directory))
+    build_gallery(args.out)

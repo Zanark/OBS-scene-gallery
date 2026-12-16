@@ -1,0 +1,9 @@
+Status: Done
+Milestone: Dedicated collection pages
+Dependencies: 09_PLATFORM_EXAMPLES
+Purpose: Let a visitor choose a collection before browsing all of its scenes.
+Tasks: Show one clickable card per pack, use the scene typeface on each card, and keep scene previews, examples, downloads and manuals on dedicated pack pages.
+Acceptance criteria: The homepage has three pack cards and no scene grid. Pack pages contain exactly their respective 8, 19 and 8 scenes. Each card uses its catalogue typeface; original media, ZIPs and PDF bytes stay unchanged.
+Completion evidence: Isolated Edge loaded Segoe UI Light, Consolas and Oxanium on the respective cards, opened the first collection with the keyboard, opened the others by click and checked all 8, 19 and 8 scenes and the mobile card stack. Both gallery-only and clean full builds passed; the deployment candidate kept pack, manual and preview bytes intact.
+Completion log: 2026-12-16 — Built collection navigation and a gallery-only build mode.
+Issue: https://github.com/Zanark/OBS-scene-gallery/issues/10
