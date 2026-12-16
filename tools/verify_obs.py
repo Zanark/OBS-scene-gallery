@@ -59,6 +59,7 @@ def main(extract_root, slug):
         pos = bind("obs_sceneitem_get_pos", None, ptr, c.POINTER(Vector2))
         bounds_type = bind("obs_sceneitem_get_bounds_type", c.c_int, ptr)
         bounds = bind("obs_sceneitem_get_bounds", None, ptr, c.POINTER(Vector2))
+        bounds_crop = bind("obs_sceneitem_get_bounds_crop", c.c_bool, ptr)
         src_of = bind("obs_sceneitem_get_source", ptr, ptr)
         src_id = bind("obs_source_get_id", text, ptr)
         filter_count = bind("obs_source_filter_count", c.c_size_t, ptr)
@@ -117,10 +118,11 @@ def main(extract_root, slug):
                             point = Vector2()
                             pos(member, c.byref(point))
                             assert abs(point.x - item["pos"]["x"]) <= .5 and abs(point.y - item["pos"]["y"]) <= .5, (expected["name"], item["name"], point.x, point.y, item["pos"])
-                            if kind == "game_capture":
+                            if kind == "game_capture" or item.get("bounds_crop") or item["name"].endswith(" / Live Chat"):
                                 assert bounds_type(member) == item["bounds_type"], item["name"]
                                 bounds(member, c.byref(point))
                                 assert (point.x, point.y) == (item["bounds"]["x"], item["bounds"]["y"]), item["name"]
+                                assert bounds_crop(member) == item["bounds_crop"], item["name"]
                             if item["visible"] and kind in ("image_source", "color_source") and item["source_uuid"] not in lazy:
                                 assert width(loaded) > 0 and height(loaded) > 0, item["name"]
                                 loaded_images += kind == "image_source"

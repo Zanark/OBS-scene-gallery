@@ -6,7 +6,7 @@ A streamer's existing OBS collection is a record of many small decisions: which 
 flowchart TD
     V[KardboardCode_Video.json: 8 scenes, 2560 x 1440] --> I[tools/import_legacy.py]
     S[KardboardCode_Stream.json: 3 scenes, 1920 x 1080] --> I
-    I --> N[legacy/kardboard-code.json: public-safe snapshot]
+    I --> N[Streaming/legacy/kardboard-code.json: public-safe snapshot]
     N --> B[tools/build.py merges snapshot and Workshop scenes]
     B --> P[KardboardCode pack: 19 scenes, one source graph]
     N --> L[tools/prepare_local.py restores private values on the creator's machine]
@@ -14,17 +14,19 @@ flowchart TD
 
 ## What the importer keeps and what it changes
 
-The importer is a *copy with three exceptions*, not a translation. Every source keeps its UUID, type, settings, filters and hotkey map. Every scene item keeps its order, visibility, lock, crop, alignment and bounds mode. [L1]
+The snapshot importer is a *copy with three exceptions*, not a translation. It preserves source IDs, types, settings, filters, and item order, visibility and crops except as described below. The pack build applies the separate square-host change to the reconstructed collection, not the snapshot or the original files. [L1, L2]
 
 1. **Canvas scale.** The Video collection was authored on a 2560 × 1440 canvas. The streaming profile is 1920 × 1080. Item position, scale and bounds are multiplied by 0.75. Crops are left alone because they are in *source* pixels, not canvas pixels. The Stream collection is already 1080p and is copied unscaled.
 2. **Name collision.** Both collections have scenes named Intro, LC-Daily and CodeSpace with the same UUIDs. The newer Video versions keep the original names. The Stream layouts become `… · Stream layout`, with a UUID derived from the original so the lineage stays traceable.
 3. **Private values.** Browser-source URLs embed a personal Spotify/Amuse widget token, and one image used an absolute `C:\Users\…` path. Both are removed from the public snapshot and listed by source UUID in `removedPrivateValues`.
 
-**Why share sources instead of copying them?** OBS sources are referenced, not embedded: one `LeetCode Question` source can appear in several scenes, each with its own crop and transform. The Workshop scenes reference the *same* sources (`SLOT_BINDINGS` in `Streaming/catalog.py`), so choosing the window once updates every scene that uses it. The crop is copied per item from the first original scene that used that source. [L2]
+**Why share sources instead of copying them?** OBS sources are referenced, not embedded: one `LeetCode Question` source can appear in several scenes, each with its own crop and transform. The Workshop scenes reference the *same* sources (`SLOT_BINDINGS` in `Streaming/catalog.py`), so choosing the window once updates every scene that uses it. The crop is copied per item from the first original scene that used that source. Five Workshop layouts add a shared chat source; the 11 imported layouts do not reference it. [L2]
+
+**Why a square bounding box alone is not enough.** Scale to inner bounds fits a wide feed inside a square and leaves unused space. Scale to outer bounds first scales the shorter side to the square, then **Crop to Bounding Box** clips the excess. For a `1280 × 720` feed filling a `320 × 320` host tile, the uniform scale is `320 / 720`, so the 569-pixel-wide result is cropped equally on the left and right. The avatar is never stretched. The shipped copies keep the original device, chroma key and source crop and update only the item placement and bounds. Authored host tiles use the supplied still portrait at the same aspect ratio. [L2, L3]
 
 ## Verification as a join
 
-`tools/verify.py` re-reads the original JSON files and joins them to the shipped collection by source UUID and scene name. For each original item, it asserts that the name, source UUID, visibility, lock and crop are equal, and that the position, scale and bounds equal the original × the expected factor. With *s* sources and *i* items, that is a dictionary build in O(s) and a linear O(i) comparison. If an original file changed since the snapshot, its SHA-256 no longer matches the provenance record, and the check tells you to re-run the importer. [L3]
+`tools/verify.py` joins the original JSON files to the shipped collection by source UUID and scene name. The name, source UUID, visibility, lock and source crop remain equal. Position, scale and bounds match the original × the expected factor except for VTuber items, which must stay on the canvas in a centered square crop. If an original file changed, its SHA-256 no longer matches the snapshot record and the check tells you to rerun the importer. [L3]
 
 `tools/verify_obs.py` then loads the prepared pack in a real libobs instance. OBS snaps item positions to half-pixels, so a scaled 412.125 loads as 412.0. The native check therefore allows ±0.5 px, while the JSON check stays exact. Browser sources load as typed placeholders because `obs-browser` only runs inside the OBS app. Their settings still round-trip. [L4]
 

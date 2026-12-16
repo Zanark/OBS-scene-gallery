@@ -1,34 +1,50 @@
 """Verify the download contract, legacy fidelity, gallery links, PDF navigation and package isolation."""
 
 import argparse
+import base64
 import hashlib
+import html as markup
 import io
 import json
 from pathlib import Path, PurePosixPath
 import re
 import sys
+from urllib.parse import parse_qs, urlsplit
 import zipfile
 
 import fitz
-from PIL import Image
+from PIL import Image, ImageChops, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from Streaming.catalog import GAME_CAPTURE_NAME, PACKS, SLOT_BINDINGS, geometry
+from Streaming.catalog import (
+    CHAT_SIZE, CHAT_STYLES, CHAT_TOPS, GAME_CAPTURE_NAME, HOST_INSET, HOST_SOURCES, PACKS,
+    SLOT_BINDINGS, TYPE_FAMILIES, chat_rail, chat_viewport, geometry, square_legacy_host,
+)
 sys.path.insert(0, str(ROOT / "tools"))
 from import_legacy import DEFAULT as LEGACY_ORIGIN, STREAM_SUFFIX, VIDEO_SCALE
 
 ALLOWED = {"image_source", "scene", "window_capture", "color_source", "browser_source", "text_gdiplus"}
+CHAT_DIR = ROOT / "Streaming" / "chat"
+CHAT_FILES = ("widget.html", "widget.css", "widget.js", "SETUP.txt")
+ART_DIR = ROOT / "Streaming" / "art"
 ITEM_KEYS = ("name", "source_uuid", "visible", "locked", "align", "bounds_type", "bounds_align",
              "crop_left", "crop_top", "crop_right", "crop_bottom", "rot", "id")
 
 
 def check_legacy(data):
     """Compare the shipped collection with the creator's original files, item by item."""
-    snapshot = json.loads((ROOT / "legacy" / "kardboard-code.json").read_text(encoding="utf-8"))
+    snapshot = json.loads((ROOT / "Streaming" / "legacy" / "kardboard-code.json").read_text(encoding="utf-8"))
     by_uuid = {s["uuid"]: s for s in data["sources"]}
     for src in snapshot["sources"]:
-        assert by_uuid[src["uuid"]] == src, src["name"]
+        expected = src
+        if src["id"] == "scene":
+            expected_items = [
+                square_legacy_host(it) if it["name"] in HOST_SOURCES else it
+                for it in src["settings"]["items"]
+            ]
+            expected = {**src, "settings": {**src["settings"], "items": expected_items}}
+        assert by_uuid[src["uuid"]] == expected, src["name"]
     for key, value in snapshot["collection"].items():
         assert data[key] == value, key
     origin = {n: LEGACY_ORIGIN / f"KardboardCode_{n}.json" for n in ("Video", "Stream")}
@@ -53,6 +69,12 @@ def check_legacy(data):
             items = shipped["settings"]["items"]
             assert len(items) == len(src["settings"]["items"]), src["name"]
             for got, want in zip(items, src["settings"]["items"]):
+                if want["name"] in HOST_SOURCES:
+                    same = set(ITEM_KEYS) - {"align", "bounds_type", "bounds_align"}
+                    assert all(got[k] == want[k] for k in same if k in want), (src["name"], want["name"])
+                    check_square_host(got)
+                    compared += 1
+                    continue
                 assert all(got[k] == want[k] for k in ITEM_KEYS if k in want), (src["name"], want["name"])
                 for k in ("pos", "scale", "bounds"):
                     for axis in ("x", "y"):
@@ -62,18 +84,30 @@ def check_legacy(data):
     return compared
 
 
-def check_card(z, prefix, src, rect):
+def check_square_host(item):
+    side = item["bounds"]["x"]
+    assert 0 < side == item["bounds"]["y"], item["name"]
+    assert item["bounds_type"] == 3 and item["bounds_crop"], item["name"]
+    assert item["align"] == 5 and item["bounds_align"] == 0, item["name"]
+    assert 0 <= item["pos"]["x"] <= 1920 - side and 0 <= item["pos"]["y"] <= 1080 - side, item["name"]
+
+
+def check_card(z, prefix, src, rect, portrait=None):
     asset = src["settings"]["file"].replace("__GALLERY_ASSETS__", "assets")
     with Image.open(io.BytesIO(z.read(prefix + asset))) as host:
-        assert host.size == rect[2:], src["name"]
+        assert host.size == rect[2:] and host.width == host.height, src["name"]
         assert host.convert("RGBA").getchannel("A").getextrema() == (255, 255), src["name"]
+        if portrait is not None:
+            interior = host.crop((HOST_INSET, HOST_INSET, host.width - HOST_INSET, host.height - HOST_INSET))
+            expected = ImageOps.fit(portrait, interior.size, Image.Resampling.LANCZOS)
+            assert ImageChops.difference(interior.convert("RGB"), expected).getbbox() is None, src["name"]
 
 
 def check_gaming(z, prefix, data, lookup, scenes):
     assert data["current_program_scene"] == "Starting Soon"
     assert data["current_transition"] == "Cut"
     assert "DesktopAudioDevice1" not in data and "AuxAudioDevice1" not in data
-    assert {src["id"] for src in lookup.values()} == {"scene", "image_source", "game_capture"}
+    assert {src["id"] for src in lookup.values()} == {"scene", "image_source", "game_capture", "browser_source"}
     game, = (src for src in lookup.values() if src["id"] == "game_capture")
     assert game["name"] == GAME_CAPTURE_NAME
     assert game["settings"] == {
@@ -83,10 +117,14 @@ def check_gaming(z, prefix, data, lookup, scenes):
     layouts = {
         "Gameplay Clean": ["image_source", "game_capture"],
         "Gameplay + Facecam": ["image_source", "game_capture", "image_source"],
+        "Gameplay + Chat": ["image_source", "game_capture"],
     }
     for key, name, *_ in PACKS["gaming"]["scenes"]:
         items = scenes[name]["settings"]["items"]
         kinds = [lookup[it["source_uuid"]]["id"] for it in items]
+        if key in CHAT_TOPS["gaming"]:
+            assert kinds[-1] == "browser_source", name
+            items, kinds = items[:-1], kinds[:-1]
         assert kinds == layouts.get(name, ["image_source"]), name
         assert lookup[items[0]["source_uuid"]]["settings"]["file"] == f"__GALLERY_ASSETS__/{key}-stage.jpg", name
         assert [it["visible"] for it in items] == [kind == "image_source" for kind in kinds], name
@@ -94,15 +132,101 @@ def check_gaming(z, prefix, data, lookup, scenes):
         if name in layouts:
             capture = items[1]
             assert capture["source_uuid"] == game["uuid"], name
-            assert capture["pos"] == {"x": 0, "y": 0}, name
-            assert capture["bounds"] == {"x": 1920, "y": 1080} and capture["bounds_type"] == 2, name
+            rect = (28, 117, 1504, 846) if name == "Gameplay + Chat" else (0, 0, 1920, 1080)
+            assert capture["pos"] == dict(zip(("x", "y"), rect[:2])), name
+            assert capture["bounds"] == dict(zip(("x", "y"), rect[2:])) and capture["bounds_type"] == 2, name
             assert not any(capture[f"crop_{side}"] for side in ("left", "top", "right", "bottom")), name
         if name == "Gameplay + Facecam":
             frame = items[2]
             asset = lookup[frame["source_uuid"]]
             assert asset["settings"]["file"] == "__GALLERY_ASSETS__/gameplay-facecam-frame.png"
-            assert frame["pos"] == {"x": 28, "y": 836} and frame["bounds_type"] == 0
-            check_card(z, prefix, asset, (28, 836, 336, 216))
+            assert frame["pos"] == {"x": 28, "y": 716} and frame["bounds_type"] == 0
+            check_card(z, prefix, asset, (28, 716, 336, 336))
+
+
+def check_chat(slug, pack, lookup, scenes):
+    chat, = (src for src in lookup.values() if src["id"] == "browser_source" and src["name"].endswith(" / Live Chat"))
+    settings = chat["settings"]
+    assert settings["url"] == "" and not settings["is_local_file"] and "local_file" not in settings
+    assert (settings["width"], settings["height"]) == CHAT_SIZE
+    assert not settings["shutdown"] and not settings["restart_when_active"]
+    assert chat["muted"] and settings["reroute_audio"] and settings["webpage_control_level"] == 0
+    crop, = chat["filters"]
+    assert crop["id"] == "crop_filter" and crop["enabled"]
+    assert crop["settings"] == {"relative": False, "left": 0, "top": 0, "cx": 312, "cy": 552}
+
+    visited = set()
+    for key, name, _, _, _, slots, _ in pack["scenes"]:
+        items = scenes[name]["settings"]["items"]
+        refs = [it for it in items if it["source_uuid"] == chat["uuid"]]
+        rail = chat_rail(slug, key)
+        if rail is None:
+            assert not refs, name
+            continue
+        visited.add(key)
+        ref, = refs
+        assert ref == items[-1] and not ref["visible"] and ref["locked"], name
+        x, y, w, h = chat_viewport(rail)
+        assert ref["pos"] == {"x": x, "y": y}, name
+        assert ref["bounds"] == {"x": w, "y": h} and ref["bounds_type"] == 2, name
+        x, y, w, h = rail
+        assert 0 <= x < x + w <= 1920 and 0 <= y < y + h <= 1080, name
+        captures, host = geometry(slug, key, slots)
+        for left, top, width, height in captures + ([host] if host else []):
+            assert x + w <= left or left + width <= x or y + h <= top or top + height <= y, name
+    assert visited == set(CHAT_TOPS[slug]), slug
+
+
+def versioned_url(out, path):
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+    return f"{path.relative_to(out).as_posix()}?v={digest}"
+
+
+def check_widget_css(css, gaming):
+    common = (CHAT_DIR / "widget.css").read_bytes()
+    if gaming:
+        font = base64.b64encode((ART_DIR / "Oxanium.ttf").read_bytes())
+        assert css.startswith(b'@font-face { font-family: Oxanium;')
+        assert b"data:font/ttf;base64," + font in css and css.endswith(common)
+    else:
+        assert css == common
+
+
+def check_gallery(out, html):
+    streaming = html.split('<section id="streaming"', 1)[1].split('id="recording"', 1)[0]
+    assert all(f'id="{slug}"' in streaming for slug in PACKS)
+    assert 'No dedicated recording collections are published yet.' in html
+    assert versioned_url(out, out / "chat-preview.html") in html
+    demo = (out / "chat-preview.html").read_text(encoding="utf-8")
+    assert "__STAGE_" not in demo
+    data = json.loads(demo.split('id="scene-data">', 1)[1].split("</script>", 1)[0])
+    scenes = {scene["id"]: scene for scene in data["scenes"]}
+    expected = {f"{slug}-{path.stem}" for slug in PACKS for path in (out / slug).glob("*.webp")}
+    assert len(data["scenes"]) == len(scenes) and scenes.keys() == expected
+    assert data["default"] in scenes and set(data["messages"]) == {"twitch", "youtube"}
+    demo_url = versioned_url(out, out / "chat-preview.html")
+    for id_, scene in scenes.items():
+        assert f'<option value="{id_}">' in demo, id_
+        assert set(scene["stills"]) == {"twitch", "youtube"}, id_
+        ready = any(id_ == f"{slug}-{key}" for slug in PACKS for key in CHAT_TOPS[slug])
+        assert bool(scene["style"]) == ready, id_
+        urls = {scene["art"], *scene["stills"].values()}
+        assert len(urls) == (3 if ready else 1), id_
+        for url in urls:
+            path = out / url.split("?", 1)[0]
+            assert path.resolve().is_relative_to(out.resolve()) and url == versioned_url(out, path), url
+            with Image.open(path) as preview:
+                assert preview.size == (1280, 720), url
+                preview.verify()
+        for platform in scene["stills"]:
+            target = f"{demo_url}&scene={id_}&platform={platform}"
+            assert f'href="{markup.escape(target)}"' in html, target
+        assert f'src="{scene["stills"]["twitch"]}"' in html, id_
+    for path in ("chat-preview.css", "chat-preview.js", "chat-widget.css", "chat-widget.js"):
+        assert versioned_url(out, out / path) in demo, path
+    check_widget_css((out / "chat-widget.css").read_bytes(), gaming=True)
+    assert (out / "chat-widget.js").read_bytes() == (CHAT_DIR / "widget.js").read_bytes()
+    assert (out / "chat-font-license.txt").read_bytes() == (ART_DIR / "OFL-Oxanium.txt").read_bytes()
 
 
 def verify(out, slug, pack, html):
@@ -130,6 +254,22 @@ def verify(out, slug, pack, html):
         lookup = {s["uuid"]: s for s in data["sources"]}
         assert len(lookup) == len(data["sources"]) == len({s["name"] for s in data["sources"]})
         expected = {"collection.template", "Prepare.html", "Prepare-Windows.ps1", "manual.pdf", "START-HERE.txt"}
+        _, accent, row = CHAT_STYLES[slug]
+        for name in CHAT_FILES:
+            path = f"chat/{name}"
+            expected.add(path)
+            if name == "widget.css":
+                check_widget_css(z.read(prefix + path), gaming=slug == "gaming")
+                continue
+            content = (CHAT_DIR / name).read_bytes()
+            if name == "widget.html":
+                face = markup.escape(TYPE_FAMILIES[pack["typeface"]])
+                content = (content.replace(b"__CHAT_ACCENT__", accent.encode()).replace(b"__CHAT_ROW__", row.encode())
+                           .replace(b"__CHAT_FACE__", face.encode()))
+            assert z.read(prefix + path) == content, path
+        if slug == "gaming":
+            expected.add("chat/OFL-Oxanium.txt")
+            assert z.read(prefix + "chat/OFL-Oxanium.txt") == (ART_DIR / "OFL-Oxanium.txt").read_bytes()
         for src in lookup.values():
             assert src["id"] in ALLOWED or (slug == "gaming" and src["id"] == "game_capture"), src["id"]
             if src["id"] == "browser_source":
@@ -145,18 +285,25 @@ def verify(out, slug, pack, html):
                     assert lookup[i["source_uuid"]]["name"] == i["name"]
         scenes = {s["name"]: s for s in data["sources"] if s["id"] == "scene"}
         assert set(scenes) == set(order)
+        check_chat(slug, pack, lookup, scenes)
         if slug == "gaming":
             check_gaming(z, prefix, data, lookup, scenes)
             exclude = re.compile(r"KardboardCode|\bKC\b|VTuber|PNGTuber", flags=re.I)
             assert not exclude.search(text)
             assert not exclude.search(z.read(prefix + "START-HERE.txt").decode())
+        else:
+            with Image.open(ART_DIR / "avatar.png") as image:
+                portrait = image.convert("RGB")
         for key, name, _, _, _, slots, _ in ([] if slug == "gaming" else pack["scenes"]):
             items = scenes[name]["settings"]["items"]
+            if key in CHAT_TOPS[slug]:
+                items = items[:-1]
             n = len(slots)
             kinds = [lookup[i["source_uuid"]]["id"] for i in items]
             assert kinds[0] == kinds[n + 1] == "image_source", name
-            _, avatar_rect = geometry(slug, key, slots)
-            check_card(z, prefix, lookup[items[n + 1]["source_uuid"]], avatar_rect)
+            captures, avatar_rect = geometry(slug, key, slots)
+            assert all(y == 28 for _, y, _, _ in captures), name
+            check_card(z, prefix, lookup[items[n + 1]["source_uuid"]], avatar_rect, portrait)
             assert all(k == "window_capture" for k in kinds[1:n + 1] + kinds[n + 2:]), name
             for idx, it in enumerate(items):
                 shown = idx in (0, n + 1)
@@ -164,6 +311,11 @@ def verify(out, slug, pack, html):
                 if not shown:
                     assert it["pos"]["x"] + it["bounds"]["x"] <= 1920 and it["pos"]["y"] + it["bounds"]["y"] <= 1080
             bound = [i["name"] for i in items[1:n + 1]]
+            for live in items[n + 2:]:
+                check_square_host(live)
+                x, y, side, _ = avatar_rect
+                assert live["bounds"]["x"] == side - 2 * HOST_INSET, name
+                assert live["pos"] == {"x": x + HOST_INSET, "y": y + HOST_INSET}, name
             if slug == "kardboard-code":
                 assert bound == [SLOT_BINDINGS[s] for s in slots], name
                 assert [i["name"] for i in items[n + 2:]] == ["VTuberFeed", "PNGTuber+"]
@@ -174,32 +326,36 @@ def verify(out, slug, pack, html):
         path = dest / "manual.pdf"
         assert z.read(prefix + "manual.pdf") == path.read_bytes()
         with fitz.open(path) as pdf:
-            assert len(pdf) == len(order) + 2
+            assert len(pdf) == len(order) + 3
             assert len(pdf.get_toc()) == len(pdf)
-            assert sorted(link["page"] for link in pdf[0].get_links()) == list(range(1, len(order) + 1))
+            assert sorted(link["page"] for link in pdf[0].get_links()) == list(range(1, len(order) + 2))
+            assert "Connect live chat" in pdf[len(order) + 1].get_text()
+            assert len(pdf[len(order) + 1].get_images()) == 1
             for idx, page in enumerate(pdf):
                 if slug == "gaming":
                     assert not exclude.search(page.get_text()), idx
                 if 0 < idx <= len(order):
                     assert order[idx - 1] in page.get_text(), order[idx - 1]
                     assert len(page.get_images()) == 1
+                    links = [parse_qs(urlsplit(link["uri"]).query) for link in page.get_links() if link["kind"] == fitz.LINK_URI]
+                    assert sorted(q["platform"][0] for q in links) == ["twitch", "youtube"], order[idx - 1]
+                    example_id, = {q["scene"][0] for q in links}
+                    assert example_id.startswith(f"{slug}-") and f'id="{example_id}"' in html
                 if idx:
-                    assert [link["page"] for link in page.get_links()] == [0]
+                    assert [link["page"] for link in page.get_links() if link["kind"] == fitz.LINK_GOTO] == [0]
                 for block in page.get_text("blocks"):
                     assert page.rect.contains(fitz.Rect(block[:4])), (slug, idx, block)
         for webp in dest.glob("*.webp"):
-            digest = hashlib.sha256(webp.read_bytes()).hexdigest()[:16]
-            url = f"{slug}/{webp.name}?v={digest}"
-            assert f'href="{url}"' in html and f'src="{url}"' in html, url
+            url = versioned_url(out, webp)
+            assert f'href="{url}"' in html, url
             with Image.open(webp) as preview:
                 assert preview.size == (1280, 720)
                 preview.verify()
         assert len(list(dest.glob("*.webp"))) == len(order)
         for file in (archive, path):
-            digest = hashlib.sha256(file.read_bytes()).hexdigest()[:16]
-            url = f"{file.relative_to(out).as_posix()}?v={digest}"
+            url = versioned_url(out, file)
             assert f'href="{url}"' in html, url
-    extra = f", {compared} original scene items matched" if compared else ""
+    extra = f", {compared} original items checked including square VTuber transforms" if compared else ""
     print(f"{slug}: {len(order)} scenes, package, PDF and gallery verified{extra}")
 
 
@@ -208,5 +364,6 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, default=ROOT / "docs")
     args = parser.parse_args()
     html = (args.out / "index.html").read_text(encoding="utf-8")
+    check_gallery(args.out, html)
     for slug, pack in PACKS.items():
         verify(args.out, slug, pack, html)

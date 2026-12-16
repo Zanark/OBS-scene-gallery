@@ -1,0 +1,9 @@
+Status: Done
+Milestone: Chat-ready OBS packs
+Dependencies: 06_CATEGORIES_CHAT
+Purpose: Give chat its own space beside the stream instead of covering the game or study window.
+Tasks: Ship a shared Browser Source in each pack, place themed square rails, include hosted-URL and custom widget setup, and illustrate moderation.
+Acceptance criteria: Chat is offered in 15 of 24 authored layouts; clean and break layouts keep it absent. No account or URL is bundled. One option sets the URL once across scenes.
+Completion evidence: Package checks confirm per-scene visibility, shared source, crop and blank settings. Portable OBS 32.2.2 showed the synthetic rail on Program, removed it in Gameplay Clean, then reused it in In the Lobby without a second browser page load. The crop clipped an out-of-viewport test marker. Real provider accounts and reconnect delivery were not rehearsed.
+Completion log: 2026-12-16 — Replaced the design-only prototype with optional chat in all three downloads.
+Issue: https://github.com/Zanark/OBS-scene-gallery/issues/7

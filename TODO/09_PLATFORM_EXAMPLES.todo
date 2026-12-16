@@ -1,0 +1,9 @@
+Status: Done
+Milestone: Occupied Twitch and YouTube examples
+Dependencies: 07_STREAM_CHAT, 08_SCENE_VISUALS
+Purpose: Show what every layout looks like when used rather than asking viewers to imagine a finished stream from empty rectangles.
+Tasks: Draw fictional captures, generate populated stills, add platform controls and sample scrolling, and link both examples from every illustrated scene page.
+Acceptance criteria: All 35 gallery cards link to both platform examples and an import-state image. Chat-free scenes stay clean in both modes. No fictional sample content is included as a live OBS source.
+Completion evidence: Edge exercised 70 scene/platform combinations, deep links, clean scenes and play/pause. The package verifier checked every still's size and digest and both platform links on every PDF scene page.
+Completion log: 2026-12-16 — Added platform examples to the gallery and all three per-scene manuals.
+Issue: https://github.com/Zanark/OBS-scene-gallery/issues/9

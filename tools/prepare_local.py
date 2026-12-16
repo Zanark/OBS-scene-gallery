@@ -18,7 +18,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("prepared", type=Path, nargs="?", default=DEFAULT)
     args = parser.parse_args()
-    snapshot = json.loads((ROOT / "legacy" / "kardboard-code.json").read_text(encoding="utf-8"))
+    snapshot = json.loads((ROOT / "Streaming" / "legacy" / "kardboard-code.json").read_text(encoding="utf-8"))
     import_legacy = __import__("import_legacy")
     originals = {}
     for name in ("Video", "Stream"):

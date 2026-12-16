@@ -3,30 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rolling chat prototype | OBS Scene Gallery</title>
+  <title>Twitch and YouTube examples | OBS Scene Gallery</title>
   <link rel="stylesheet" href="gallery.css">
   <link rel="stylesheet" href="chat-preview.css">
+  <link rel="stylesheet" href="chat-widget.css">
+  <script src="chat-widget.js" defer></script>
   <script src="chat-preview.js" defer></script>
 </head>
 <body>
   <header class="mast"><a href="./#streaming">OBS Scene Gallery</a></header>
   <main>
-    <h1>Rolling chat</h1>
-    <p>Prototype with sample messages. No account is connected. The game and chat occupy separate areas of the 1920 × 1080 layout.</p>
+    <h1>Scene examples</h1>
+    <p>Fictional gameplay, windows and chat on the shipped layouts. Neither platform is connected.</p>
+    <div class="actions example-pickers">
+      <label>Scene
+        <select id="stage-select">
+          <!-- SCENE OPTIONS -->
+        </select>
+      </label>
+      <label>Platform
+        <select id="platform-select">
+          <option value="twitch">Twitch</option>
+          <option value="youtube">YouTube</option>
+        </select>
+      </label>
+      <a id="open-still">Open example screenshot</a>
+    </div>
     <div class="actions">
+      <button type="button" id="play" aria-pressed="false">Play sample chat</button>
       <button type="button" id="next">Next message</button>
       <button type="button" id="burst">Simulate a burst</button>
       <button type="button" id="remove">Remove latest message</button>
+      <button type="button" id="purge">Remove latest author’s messages</button>
       <button type="button" id="reset">Reset</button>
     </div>
-    <div class="chat-stage">
-      <div class="game-placeholder"><span>16:9 Game Capture</span></div>
-      <section class="chat-rail" aria-labelledby="sample-chat-title">
-        <h2 id="sample-chat-title">Sample chat</h2>
-        <div class="chat-window"><ul id="messages" role="log" aria-label="Sample messages"></ul></div>
-      </section>
+    <div class="chat-stage" style="__STAGE_STYLE__">
+      <img id="stage-image" src="__STAGE_ART__" width="1280" height="720" alt="__STAGE_NAME__ with fictional content">
+      <div class="chat-position">
+        <div class="stream-chat" role="log" aria-label="Sample messages"><ul></ul></div>
+      </div>
     </div>
+    <noscript><p>Enable JavaScript to switch examples or play synthetic chat.</p></noscript>
     <p id="chat-status" role="status">No sample messages yet.</p>
+    <p><a href="chat-font-license.txt">Oxanium font license</a></p>
   </main>
+  <script type="application/json" id="scene-data">__SCENE_DATA__</script>
 </body>
 </html>

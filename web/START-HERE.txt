@@ -12,6 +12,8 @@ OBS SCENE GALLERY / WINDOWS OBS 1080P
    select the game or window, then turn on the source eye. Game Night uses one
    shared Game Capture target; turn on its eye in each gameplay scene you use.
    Audio, platform account and streaming settings are yours.
+6. To show chat, paste your own widget URL into the shared Live Chat source,
+   then turn on its eye in the scenes you want. See chat\SETUP.txt.
 
 Do not import collection.template directly. Do not move the assets after
 preparing; if you do, prepare again or use OBS Check for Missing Files to

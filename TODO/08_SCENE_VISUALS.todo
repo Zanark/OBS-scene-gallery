@@ -1,0 +1,9 @@
+Status: Done
+Milestone: Headerless art and square host views
+Dependencies: 04_LEGACY_IMPORT, 07_STREAM_CHAT
+Purpose: Remove scene header bars and make the portrait, live views and each pack's lettering match the creator's direction.
+Tasks: Use the supplied KC image in square host tiles, normalize authored and imported VTuber transforms, use lightweight Segoe UI, Consolas and Oxanium, and keep Game Night unbranded.
+Acceptance criteria: Authored captures start at the outer margin, portrait and live host shapes are square without stretching, original source files stay untouched, and the packs and manuals show the updated layout.
+Completion evidence: Native OBS 32.2.2 checked authored and imported crop-to-square bounds after stale relative transforms were removed from the changed copies. The verifier checked the supplied portrait pixels in all 16 authored host tiles and audited 42 original scene items.
+Completion log: 2026-12-16 — Replaced header bars and old portrait variants, updated all three type treatments and supplied a generic square facecam frame for Game Night.
+Issue: https://github.com/Zanark/OBS-scene-gallery/issues/8

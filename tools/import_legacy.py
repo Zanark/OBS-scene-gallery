@@ -91,7 +91,7 @@ def main():
             ) if key in video
         },
     }
-    out = ROOT / "legacy" / "kardboard-code.json"
+    out = ROOT / "Streaming" / "legacy" / "kardboard-code.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(snapshot, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Wrote {out}: {len(order)} scenes, {len(sources)} sources, {len(private)} private values removed")

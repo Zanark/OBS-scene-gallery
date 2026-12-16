@@ -1,0 +1,42 @@
+.stream-chat {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  mask-image: linear-gradient(transparent, black 10%);
+  font: 27px/1.18 var(--chat-face, "Segoe UI", system-ui, sans-serif);
+  color: #f4f7ff;
+}
+.stream-chat ul {
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stream-chat li {
+  box-sizing: border-box;
+  margin-top: 6px;
+  margin-top: 1.92cqw;
+  padding: 7px 10px 9px;
+  padding: 2.24cqw 3.2cqw 2.88cqw;
+  border-inline-start: 2px solid var(--chat-accent, #76eeff);
+  background: var(--chat-row, #20334c);
+  font-size: 8.65cqw;
+  overflow-wrap: anywhere;
+}
+.stream-chat strong {
+  display: block;
+  margin-bottom: .14em;
+  overflow: hidden;
+  color: var(--chat-accent, #76eeff);
+  font-size: .79em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stream-chat span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}

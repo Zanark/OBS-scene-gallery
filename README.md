@@ -5,26 +5,30 @@ Collections are organized into [Streaming](Streaming/README.md) and [Recording](
 | Collection | Download | Manual |
 |---|---|---|
 | **Certz Desk: Badge Expedition** — a starting camp, route map, study and lab layouts, practice, badge reveal, break and wrap | [ZIP](docs/certz-desk.zip) | [Illustrated PDF](docs/certz-desk/manual.pdf) |
-| **KardboardCode: Workshop Edition** — your existing `KardboardCode_Video` and `KardboardCode_Stream` collections imported intact (11 scene layouts with their original sources, crops, filters and window bindings), plus 8 new Workshop scenes wired to those same LeetCode, Paint, Obsidian, VTuberFeed and PNGTuber+ sources | [ZIP](docs/kardboard-code.zip) | [Illustrated PDF](docs/kardboard-code/manual.pdf) |
-| **Game Night** — unbranded, full-screen Windows Game Capture with an optional facecam frame and five original arcade-themed holding screens | [ZIP](docs/gaming.zip) | [Illustrated PDF](docs/gaming/manual.pdf) |
+| **KardboardCode: Workshop Edition** — 11 imported layouts with original source bindings and filters and square VTuber views, plus 8 Workshop scenes wired to the same LeetCode, Paint and Obsidian sources | [ZIP](docs/kardboard-code.zip) | [Illustrated PDF](docs/kardboard-code/manual.pdf) |
+| **Game Night** — unbranded Windows Game Capture with clean, facecam and side-chat layouts, plus five original arcade-themed holding screens | [ZIP](docs/gaming.zip) | [Illustrated PDF](docs/gaming/manual.pdf) |
 
 ![Game Night Starting Soon with an original controller illustration in a square glass panel](docs/gaming/starting-soon.webp)
 
-*Game Night keeps its original arcade illustrations on the holding screens. A 16:9 capture fills the canvas in Gameplay Clean; Gameplay + Facecam adds a small frame for a camera you set up yourself.*
+*Game Night keeps its original arcade illustrations on the holding screens. Gameplay Clean fills the canvas; Gameplay + Chat gives chat its own rail so it cannot cover the HUD.*
 
 ![Certz Desk Base Camp, with expedition title and standalone host art](docs/certz-desk/base-camp.webp)
 
-*Base Camp is a holding scene: no study window is visible by default.*
+*Base Camp uses lightweight Segoe lettering and the supplied KC portrait in a square. No study window is visible by default.*
 
 ![KardboardCode CodeSpace with two window slots and a compact host](docs/kardboard-code/codespace.webp)
 
-*Workshop CodeSpace keeps the original two-pane problem/editor idea. Its hidden slots are your existing `LeetCode Question` and `LeetCode CodeSpace` captures, reused with their original crops.*
+*Workshop CodeSpace uses Consolas and gives the two capture panes the height that used to be spent on a header bar. The optional live host fills the same square as the portrait.*
 
 ![Your original LC-Daily layout, imported and drawn from its saved positions](docs/kardboard-code/legacy-lc-daily-stream.webp)
 
-*An imported layout preview: positions, crops and visibility come from your collection; the window contents are labelled stand-ins.*
+*An imported layout preview: capture bindings and visibility come from your collection. The live host was reframed to 1:1, and the KC portrait represents it in the gallery.*
 
-Extract the ZIP, use `Prepare.html` or `Prepare-Windows.ps1` to generate the import JSON, and import that JSON via **Scene Collection → Import**. Set a 1920 × 1080 base canvas. For **Game Night**, launch your game, select it in **Gameplay Clean → Game Capture → Properties**, and turn on the source eye. The choice carries over to **Gameplay + Facecam**; enable that scene's eye separately.
+Extract the ZIP, use `Prepare.html` or `Prepare-Windows.ps1` to generate the import JSON, and import that JSON via **Scene Collection → Import**. Set a 1920 × 1080 base canvas. For **Game Night**, launch your game, select it in **Gameplay Clean → Game Capture → Properties**, and turn on the source eye. The game choice carries over to the other gameplay layouts; enable each scene's eye separately.
+
+**See the scenes in use:** Every gallery card has a [Twitch and YouTube example](https://zanark.github.io/OBS-scene-gallery/chat-preview.html) and an **Import state** view. The examples use fictional gameplay, study and coding material. Chat-ready examples scroll sample messages; clean layouts show the same chat-free picture on both platforms.
+
+**Show your own chat:** Paste your chat-box URL into the shared **Live Chat** source in OBS and enable the eye in the scenes you want. Or use the included StreamElements widget in the ZIP's `chat` folder. No pack ships a widget URL, account or sample messages in the OBS collection. See [the chat design and provider tradeoffs](Streaming/chat-design.md).
 
 The original KardboardCode collection files are read, never modified. The Video collection's 2560 × 1440 layouts are scaled by 0.75 to 1080p. Before publishing, the importer blanks the private Spotify/Amuse widget URLs and replaces one absolute image path. On the creator's machine, `python tools\prepare_local.py` restores both into the locally prepared JSON. No pack includes a profile or stream key.
 

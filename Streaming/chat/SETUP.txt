@@ -1,0 +1,47 @@
+LIVE CHAT / 312 x 552 / WINDOWS OBS
+
+The chat source is already placed in this pack's chat-ready scenes. It starts
+hidden, blank and muted. No account, private URL or sample conversation is
+included in the import.
+
+QUICK SETUP: USE YOUR OWN HOSTED CHAT BOX
+1. In your chat provider (for example Streamlabs), create a chat box. Enable
+   the provider's filters; keep its background transparent and text readable.
+2. In an OBS scene with a chat rail, double-click the existing Live Chat source.
+   Paste your private widget URL in Properties, and keep Width 312, Height 552.
+   Do not add a new Browser Source or use a channel's pop-out chat page.
+3. Turn on the eye in each chat-ready scene you want. The URL is shared;
+   visibility is not. Keep shutdown/refresh-on-switch off. Leave audio muted.
+4. Send a test message, delete it through the platform, switch away and back,
+   and confirm the result in OBS Program before you go live.
+
+DESIGNED SCROLL: USE THE INCLUDED STREAMELEMENTS CUSTOM WIDGET
+1. In your own StreamElements account, create a 1920 x 1080 overlay. Add one
+   Custom Widget. Under Position, size and style, set widget Width 312 and
+   Height 552, position X 0 / Y 0, with no scaling. Keep other widgets off.
+2. Open the widget editor. Paste widget.html in HTML, widget.css in CSS, and
+   widget.js in JS; save the widget and the overlay. Don't upload these files
+   as browser pages: the JavaScript listens for StreamElements chat events.
+3. Copy the saved overlay's private URL into the existing OBS Live Chat
+   source. Set the Browser Source to 1920 x 1080 to match the overlay. The
+   already-installed Crop/Pad filter shows only the upper-left 312 x 552,
+   once for every scene. Check alignment in OBS Program.
+4. With a test account or controlled broadcast, verify arrivals and moderator
+   actions for your actual channel. To let moderators catch messages before
+   they show, set data-delay-ms in the HTML (for example 2000 for 2 seconds).
+
+Use the platform moderation dock as usual. The widget shows new plain-text
+messages, including Unicode emoji, not badge or remote emote images. It handles
+provider single-message deletion and user purges, but cannot take back frames
+already broadcast, recorded or buffered. Chat hidden on a scene is not an
+audio mute and will not promise that simultaneous live recording is chat-free.
+Use a chat-free scene when recording; separate clean recording while showing
+chat on the live broadcast requires a separate recording output/workflow.
+
+Keep the widget URL private. Before sharing a configured collection export,
+remove widget URLs and review the export for private paths or device bindings.
+
+StreamElements widget editor:
+https://docs.streamelements.com/overlays/first-custom-widget
+Streamlabs Chat Box:
+https://streamlabs.com/stream-widgets/chat-box
