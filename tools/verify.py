@@ -62,7 +62,7 @@ def check_legacy(data):
     return compared
 
 
-def check_host(z, prefix, src, rect):
+def check_card(z, prefix, src, rect):
     asset = src["settings"]["file"].replace("__GALLERY_ASSETS__", "assets")
     with Image.open(io.BytesIO(z.read(prefix + asset))) as host:
         assert host.size == rect[2:], src["name"]
@@ -73,6 +73,7 @@ def check_gaming(z, prefix, data, lookup, scenes):
     assert data["current_program_scene"] == "Starting Soon"
     assert data["current_transition"] == "Cut"
     assert "DesktopAudioDevice1" not in data and "AuxAudioDevice1" not in data
+    assert {src["id"] for src in lookup.values()} == {"scene", "image_source", "game_capture"}
     game, = (src for src in lookup.values() if src["id"] == "game_capture")
     assert game["name"] == GAME_CAPTURE_NAME
     assert game["settings"] == {
@@ -81,12 +82,13 @@ def check_gaming(z, prefix, data, lookup, scenes):
     }
     layouts = {
         "Gameplay Clean": ["image_source", "game_capture"],
-        "Gameplay + KC": ["image_source", "game_capture", "image_source", "window_capture"],
+        "Gameplay + Facecam": ["image_source", "game_capture", "image_source"],
     }
-    for key, name, _, _, _, slots, _ in PACKS["gaming"]["scenes"]:
+    for key, name, *_ in PACKS["gaming"]["scenes"]:
         items = scenes[name]["settings"]["items"]
         kinds = [lookup[it["source_uuid"]]["id"] for it in items]
-        assert kinds == layouts.get(name, ["image_source", "image_source"]), name
+        assert kinds == layouts.get(name, ["image_source"]), name
+        assert lookup[items[0]["source_uuid"]]["settings"]["file"] == f"__GALLERY_ASSETS__/{key}-stage.jpg", name
         assert [it["visible"] for it in items] == [kind == "image_source" for kind in kinds], name
         assert all(it["locked"] == it["visible"] for it in items), name
         if name in layouts:
@@ -95,10 +97,12 @@ def check_gaming(z, prefix, data, lookup, scenes):
             assert capture["pos"] == {"x": 0, "y": 0}, name
             assert capture["bounds"] == {"x": 1920, "y": 1080} and capture["bounds_type"] == 2, name
             assert not any(capture[f"crop_{side}"] for side in ("left", "top", "right", "bottom")), name
-        if len(items) > 2 or name not in layouts:
-            host = items[2] if name in layouts else items[1]
-            _, avatar_rect = geometry("gaming", key, slots)
-            check_host(z, prefix, lookup[host["source_uuid"]], avatar_rect)
+        if name == "Gameplay + Facecam":
+            frame = items[2]
+            asset = lookup[frame["source_uuid"]]
+            assert asset["settings"]["file"] == "__GALLERY_ASSETS__/gameplay-facecam-frame.png"
+            assert frame["pos"] == {"x": 28, "y": 836} and frame["bounds_type"] == 0
+            check_card(z, prefix, asset, (28, 836, 336, 216))
 
 
 def verify(out, slug, pack, html):
@@ -143,13 +147,16 @@ def verify(out, slug, pack, html):
         assert set(scenes) == set(order)
         if slug == "gaming":
             check_gaming(z, prefix, data, lookup, scenes)
+            exclude = re.compile(r"KardboardCode|\bKC\b|VTuber|PNGTuber", flags=re.I)
+            assert not exclude.search(text)
+            assert not exclude.search(z.read(prefix + "START-HERE.txt").decode())
         for key, name, _, _, _, slots, _ in ([] if slug == "gaming" else pack["scenes"]):
             items = scenes[name]["settings"]["items"]
             n = len(slots)
             kinds = [lookup[i["source_uuid"]]["id"] for i in items]
             assert kinds[0] == kinds[n + 1] == "image_source", name
             _, avatar_rect = geometry(slug, key, slots)
-            check_host(z, prefix, lookup[items[n + 1]["source_uuid"]], avatar_rect)
+            check_card(z, prefix, lookup[items[n + 1]["source_uuid"]], avatar_rect)
             assert all(k == "window_capture" for k in kinds[1:n + 1] + kinds[n + 2:]), name
             for idx, it in enumerate(items):
                 shown = idx in (0, n + 1)
@@ -171,6 +178,8 @@ def verify(out, slug, pack, html):
             assert len(pdf.get_toc()) == len(pdf)
             assert sorted(link["page"] for link in pdf[0].get_links()) == list(range(1, len(order) + 1))
             for idx, page in enumerate(pdf):
+                if slug == "gaming":
+                    assert not exclude.search(page.get_text()), idx
                 if 0 < idx <= len(order):
                     assert order[idx - 1] in page.get_text(), order[idx - 1]
                     assert len(page.get_images()) == 1

@@ -16,8 +16,7 @@ OBS SCENE GALLERY / WINDOWS OBS 1080P
 Do not import collection.template directly. Do not move the assets after
 preparing; if you do, prepare again or use OBS Check for Missing Files to
 preserve your existing scene edits. There are no bundled stream keys or
-profiles. KardboardCode keeps its original window bindings and its music-widget
-sources with blank URLs: paste your own widget URL into each browser source.
+profiles.__PACK_NOTE__
 
 The default looks are artwork, not a live avatar rig. Where available, the
 optional live-avatar capture must be configured and shown separately.

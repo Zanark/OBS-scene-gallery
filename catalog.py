@@ -46,24 +46,24 @@ PACKS = {
         ],
     },
     "gaming": {
-        "name": "KardboardCode | Game Night",
+        "name": "Game Night",
         "brand": "GAME NIGHT",
         "tagline": "Play takes the whole screen.",
-        "colors": ("#101320", "#1C2043", "#D5FF7B", "#8F90FF", "#F4F5FF"),
+        "colors": ("#101724", "#1B2942", "#76EEFF", "#FFD079", "#F4F7FF"),
         "theme": {
-            "base": ("#101320", "#1C2043"),
-            "blobs": [(0.12, 0.18, 0.38, "#4C46A5", 155), (0.90, 0.92, 0.36, "#4245A4", 130), (0.88, 0.16, 0.21, "#D5FF7B", 48)],
+            "base": ("#101724", "#1B2942"),
+            "blobs": [(0.14, 0.18, 0.38, "#177E94", 128), (0.90, 0.92, 0.36, "#45458C", 126), (0.88, 0.16, 0.21, "#37B4D8", 54)],
             "tint": (255, 255, 255, 20), "rim": (200, 206, 255, 85), "shadow": (0, 0, 0, 120), "highlight": 0.08, "grain": 0.025,
-            "text": "#F4F5FF", "muted": "#BCC2DD", "accent": "#D5FF7B", "pill_text": "#101320",
+            "text": "#F4F7FF", "muted": "#BCCBDD", "accent": "#76EEFF", "pill_text": "#101724",
         },
         "scenes": [
-            ("starting-soon", "Starting Soon", "PRE-STREAM", "Booting up. See you in a minute.", "Start here while opening the game and checking audio. This scene does not contain a capture source.", (), "portrait"),
+            ("starting-soon", "Starting Soon", "PRE-STREAM", "Loading the next session.", "Start here while opening the game and checking audio. This scene does not contain a capture source.", (), "controller"),
             ("gameplay", "Gameplay Clean", "LIVE PLAY", "Full screen. No overlays.", "Use this for HUD-heavy games, cutscenes, or when you want nothing in front of the game.", ("Game Capture",), None),
-            ("gameplay-kc", "Gameplay + KC", "LIVE WITH HOST", "Full-screen game. KC in the corner.", "Use this when you want the host on screen. Move the host if it covers a HUD or subtitle; use Gameplay Clean if the game needs every pixel.", ("Game Capture",), "avatar"),
-            ("lobby", "In the Lobby", "BETWEEN MATCHES", "Finding the next match.", "Switch here for matchmaking or party setup if you do not want to show the game's menus, friend list, or invites.", (), "avatar"),
-            ("brb", "Be Right Back", "INTERMISSION", "Taking a quick break.", "Cut away from the game, mute audio separately, then check Program and the mixer before stepping away.", (), "avatar"),
-            ("technical-pause", "Technical Pause", "SIGNAL CHECK", "One moment while I get the game back.", "Keep this on Program while changing capture settings or restarting the game. Use Studio Mode to check the game in Preview before returning.", (), "avatar"),
-            ("stream-end", "GG / Stream End", "STREAM WRAP", "Good game. Thanks for playing along.", "Use this to sign off without showing the game. End the actual stream in OBS after the sign-off.", (), "portrait"),
+            ("gameplay-facecam", "Gameplay + Facecam", "LIVE PLAY", "Full-screen play with a camera slot.", "Use this when you want a facecam. Move the frame and camera together if they cover the HUD, or use Gameplay Clean.", ("Game Capture",), None),
+            ("lobby", "In the Lobby", "BETWEEN MATCHES", "Finding the next match.", "Switch here for matchmaking or party setup if you do not want to show the game's menus, friend list, or invites.", (), "handheld"),
+            ("brb", "Be Right Back", "INTERMISSION", "Taking a quick break.", "Cut away from the game, mute audio separately, then check Program and the mixer before stepping away.", (), "arcade"),
+            ("technical-pause", "Technical Pause", "SIGNAL CHECK", "One moment while the game comes back.", "Keep this on Program while changing capture settings or restarting the game. Use Studio Mode to check the game in Preview before returning.", (), "cartridge"),
+            ("stream-end", "GG / Stream End", "STREAM WRAP", "Good game. Thanks for playing along.", "Use this to sign off without showing the game. End the actual stream in OBS after the sign-off.", (), "trophy"),
         ],
     },
 }
@@ -97,12 +97,12 @@ GAME_CAPTURE_SETTINGS = {
 
 PACKS["gaming"].update({
     "intro": "Windows OBS: extract this pack, run Prepare-Windows.ps1 (or open Prepare.html), then use Scene Collection > Import on a 1920 x 1080 canvas. In Gameplay Clean, open the hidden Game Capture source, choose your running game, then turn on the source eye. Add or select your audio in OBS.",
-    "summary": "Seven gaming scenes with a shared Windows Game Capture source: picture edge to edge, with or without a compact KardboardCode host. Five capture-free cards cover starting, matchmaking, breaks, technical pauses and signing off.",
+    "summary": "Seven unbranded scenes with original controller, handheld, arcade, cartridge and trophy art. Play edge to edge with Windows Game Capture, with or without an optional facecam frame. No camera device, game or account is bundled or preselected.",
     "new_heading": "Game Night scenes",
     "notes": [
         ("Worked example: bind one game", "Open the game before choosing it in Game Capture > Properties. Keep Capture specific window and select the game, not its launcher. The target is shared by both Gameplay scenes. The eye is per scene: turn it on in each layout you plan to use."),
         ("When the game stays black", "Confirm the game is rendering and the source eye is on. Try borderless windowed mode. For an incompatible game, use Window Capture for the game window instead; on other platforms add a native capture source. Rehearse locally before streaming."),
-        ("Changed condition: a different aspect ratio", "The game fits the whole canvas without stretching. A 1920 x 1080 game fills it; an ultrawide or 4:3 game can leave bars. Crop only if you intend to lose part of the picture. Use Gameplay Clean if the host overlaps a HUD."),
+        ("Changed condition: a different aspect ratio", "The game fits the whole canvas without stretching. A 1920 x 1080 game fills it; an ultrawide or 4:3 game can leave bars. Crop only if you intend to lose part of the picture. Use Gameplay Clean if the facecam overlaps the HUD."),
         ("What the break screen does not mute", "The five holding scenes have no live video captures. A scene switch does not turn off global audio, including microphones or voice chat. Verify the Program view and mixer before opening anything private."),
         COMMON_NOTES[1],
     ],
@@ -132,8 +132,10 @@ LEGACY_NOTES = {
 
 def geometry(slug, scene_id, slots):
     """Capture and host boxes (x, y, w, h) on the 1920 x 1080 canvas."""
-    if slug == "gaming" and slots:
-        return [(0, 0, 1920, 1080)], (28, 842, 252, 210) if scene_id == "gameplay-kc" else None
+    if slug == "gaming":
+        if slots:
+            return [(0, 0, 1920, 1080)], (28, 836, 336, 216) if scene_id == "gameplay-facecam" else None
+        return [], None
     if slug == "kardboard-code" and scene_id == "lc-daily":
         return [(28, 124, 1180, 928), (1232, 124, 660, 528)], (1232, 676, 660, 376)
     if scene_id == "codespace":
