@@ -5,8 +5,13 @@ PACKS = {
         "name": "Certz Desk | Badge Expedition",
         "brand": "CERTZ DESK",
         "tagline": "Study the map. Practice the skill. Earn the badge.",
-        "colors": ("#091421", "#142638", "#F5CB76", "#75E5BB", "#FFF4DB"),
-        "art": "observatory",
+        "colors": ("#0A1A33", "#14396B", "#F5CB76", "#5BC8F5", "#F2F6FF"),
+        "theme": {
+            "base": ("#0A1A33", "#163E74"),
+            "blobs": [(0.12, 0.18, 0.34, "#2E6BD1", 150), (0.88, 0.82, 0.40, "#5BC8F5", 85), (0.82, 0.08, 0.24, "#F5CB76", 55), (0.30, 0.98, 0.30, "#6A4FD8", 80)],
+            "tint": (255, 255, 255, 26), "rim": (255, 255, 255, 72), "shadow": (0, 0, 0, 120), "highlight": 0.10, "grain": 0.035,
+            "text": "#F2F6FF", "muted": "#AFC2E4", "accent": "#F5CB76", "pill_text": "#0A1A33",
+        },
         "scenes": [
             ("base-camp", "Base Camp", "STARTING SOON", "The expedition begins shortly.", "Open while you check levels and queue the first topic.", (), "portrait"),
             ("route-map", "Route Map", "TODAY'S ROUTE", "Pick a credential. Set a checkpoint.", "Show a public credential roadmap or a prepared topic list.", ("Public roadmap",), "avatar"),
@@ -22,8 +27,13 @@ PACKS = {
         "name": "KardboardCode | Workshop Edition",
         "brand": "KARDBOARDCODE",
         "tagline": "A late-night workshop for thinking in public.",
-        "colors": ("#101715", "#1C2B25", "#F1BE80", "#74E9B5", "#FFF1DA"),
-        "art": "workshop",
+        "colors": ("#0F2A22", "#2CC58C", "#F1BE80", "#4CE9A5", "#F4FFF9"),
+        "theme": {
+            "base": ("#4CE9A5", "#2CC58C"),
+            "blobs": [(0.10, 0.10, 0.34, "#C4FFE6", 170), (0.88, 0.86, 0.38, "#F1BE80", 120), (0.80, 0.12, 0.28, "#16A374", 120), (0.28, 0.95, 0.30, "#9AF7D2", 130)],
+            "tint": (255, 255, 255, 44), "rim": (255, 255, 255, 150), "shadow": (6, 70, 46, 70), "highlight": 0.16, "grain": 0.03,
+            "text": "#0F2A22", "muted": "#24594A", "accent": "#0E6B52", "pill_text": "#F4FFF9",
+        },
         "scenes": [
             ("intro", "Workshop Intro", "WORKSHOP OPENING", "Pull up a chair. We are going live.", "A warm-lit workshop take on your Intro. Your original Intro is kept unchanged in the same collection.", (), "portrait"),
             ("lc-daily", "Workshop LC-Daily", "DAILY PROBLEM", "Read the prompt. Map the constraints.", "Keep the question primary and the challenge calendar secondary. Use permitted public material.", ("Problem statement", "Challenge calendar"), "avatar"),
@@ -38,7 +48,7 @@ PACKS = {
 }
 
 COMMON_NOTES = [
-    ("Picture the stack", "OBS draws scene items bottom to top: the stage plate or background first, then host art, then the window sources. An enabled window is fitted inside its slot. Gallery previews model the stack; they are not screenshots of a running broadcast."),
+    ("Picture the stack", "OBS draws scene items bottom to top: the stage plate (gradient and frosted panels) first, then the window sources, then the host card, so the avatar stays visible over a live window. An enabled window is fitted inside its panel. Gallery previews model the stack; they are not screenshots of a running broadcast."),
     ("Changed condition: you moved the folder", "Run preparation again from the new extracted folder. For an existing customized collection, use File > Check for Missing Files instead so you keep your edits. OBS stores an absolute file path after preparation."),
     ("Quick check: the source is black", "Check the source eye and Properties. Confirm the selected window still exists and is not minimized; a browser tab change renames the window, so reselect it. Try another Windows capture method. Mac/Linux users must replace Window Capture with their platform's source."),
     ("Quick check: is a break private?", "Not automatically. Break scenes omit desktop-capture slots, but global audio may still be audible. Switch scenes, mute, then confirm program output and audio meters with a short local recording before your first broadcast."),
@@ -81,16 +91,13 @@ LEGACY_NOTES = {
 
 
 def geometry(slug, scene_id, slots):
-    if slug == "certz-desk" and scene_id == "badge-vault":
-        return [(240, 235, 980, 660)], (1370, 410, 410, 410)
-    if slug == "certz-desk" and scene_id == "route-map":
-        return [(80, 310, 1200, 590)], (1390, 424, 420, 400)
+    """Panel boxes (x, y, w, h) on the 1920 x 1080 canvas: 28 px margins, 76 px title strip."""
     if slug == "kardboard-code" and scene_id == "lc-daily":
-        return [(80, 220, 1060, 620), (1180, 220, 660, 300)], (1310, 575, 370, 310)
-    if slug == "kardboard-code" and scene_id == "codespace":
-        return [(80, 220, 550, 630), (670, 220, 1170, 630)], (1560, 862, 186, 128)
+        return [(28, 124, 1180, 928), (1232, 124, 660, 528)], (1232, 676, 660, 376)
+    if scene_id == "codespace":
+        return [(28, 124, 640, 928), (692, 124, 1200, 928)], (1704, 864, 188, 188)
     if len(slots) == 2:
-        return [(80, 220, 850, 620), (970, 220, 870, 620)], (1560, 852, 186, 140)
+        return [(28, 124, 922, 928), (970, 124, 922, 928)], (1704, 864, 188, 188)
     if slots:
-        return [(80, 220, 1260, 700)], (1390, 399, 420, 400)
-    return [], (1250, 230, 535, 690)
+        return [(28, 124, 1480, 928)], (1532, 600, 360, 452)
+    return [], (1120, 28, 772, 1024)

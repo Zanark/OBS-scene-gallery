@@ -101,18 +101,21 @@ def verify(out, slug, pack, html):
         assert set(scenes) == set(order)
         for _, name, _, _, _, slots, _ in pack["scenes"]:
             items = scenes[name]["settings"]["items"]
+            n = len(slots)
+            kinds = [lookup[i["source_uuid"]]["id"] for i in items]
+            assert kinds[0] == kinds[n + 1] == "image_source", name
+            assert all(k == "window_capture" for k in kinds[1:n + 1] + kinds[n + 2:]), name
             for idx, it in enumerate(items):
-                linked = lookup[it["source_uuid"]]
-                assert it["visible"] == it["locked"] == (idx < 2), (name, it["name"])
-                assert linked["id"] == ("image_source" if idx < 2 else "window_capture")
-                if idx >= 2:
+                shown = idx in (0, n + 1)
+                assert it["visible"] == it["locked"] == shown, (name, it["name"])
+                if not shown:
                     assert it["pos"]["x"] + it["bounds"]["x"] <= 1920 and it["pos"]["y"] + it["bounds"]["y"] <= 1080
-            bound = [i["name"] for i in items[2:2 + len(slots)]]
+            bound = [i["name"] for i in items[1:n + 1]]
             if slug == "kardboard-code":
                 assert bound == [SLOT_BINDINGS[s] for s in slots], name
-                assert [i["name"] for i in items[2 + len(slots):]] == ["VTuberFeed", "PNGTuber+"]
+                assert [i["name"] for i in items[n + 2:]] == ["VTuberFeed", "PNGTuber+"]
             else:
-                assert all(lookup[i["source_uuid"]]["settings"] == {"window": ""} for i in items[2:2 + len(slots)])
+                assert all(lookup[i["source_uuid"]]["settings"] == {"window": ""} for i in items[1:n + 1])
         compared = check_legacy(data) if slug == "kardboard-code" else 0
         assert expected == members, expected ^ members
         path = dest / "manual.pdf"

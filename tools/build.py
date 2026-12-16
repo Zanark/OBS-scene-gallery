@@ -7,13 +7,14 @@ import html
 import json
 import os
 from pathlib import Path
+import random
 import re
 import sys
 import tempfile
 import uuid
 import zipfile
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen import canvas
 
@@ -64,52 +65,154 @@ def item(src, number, rect=None, visible=True, locked=True, crop=(0, 0, 0, 0)):
     }
 
 
-def draw_frame(pack, scene, number, total, rects, avatar_rect):
+def hex_rgb(value):
+    return tuple(int(value[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def background(theme, size=(W, H)):
+    """Plain diagonal gradient with soft colour glows and fine static grain; no subjects."""
+    w, h = size
+    ramp = Image.linear_gradient("L")
+    mask = Image.blend(ramp.resize(size), ramp.rotate(90).resize(size), 0.5)
+    img = Image.composite(Image.new("RGB", size, theme["base"][1]), Image.new("RGB", size, theme["base"][0]), mask)
+    small = img.resize((w // 4, h // 4)).convert("RGBA")
+    sw, sh = small.size
+    for fx, fy, fr, color, alpha in theme["blobs"]:
+        layer = Image.new("RGBA", small.size, (0, 0, 0, 0))
+        r = fr * sw
+        ImageDraw.Draw(layer).ellipse((fx * sw - r, fy * sh - r, fx * sw + r, fy * sh + r), fill=hex_rgb(color) + (alpha,))
+        small = Image.alpha_composite(small, layer.filter(ImageFilter.GaussianBlur(r * 0.55)))
+    img = small.resize(size, Image.Resampling.BICUBIC).convert("RGB")
+    noise = Image.frombytes("L", size, random.Random(11).randbytes(w * h))
+    return Image.blend(img, Image.merge("RGB", (noise, noise, noise)), theme["grain"]).convert("RGBA")
+
+
+def rounded_mask(size, radius):
+    mask = Image.new("L", size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), radius, fill=255)
+    return mask
+
+
+def glass(img, box, radius, theme, blur=42):
+    """Frosted panel: blurred backdrop, light tint, top highlight, thin rim and soft shadow."""
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    pad = 44
+    sx0, sy0, sx1, sy1 = max(0, x0 - pad), max(0, y0 - pad), min(img.width, x1 + pad), min(img.height, y1 + pad)
+    shadow = Image.new("RGBA", (sx1 - sx0, sy1 - sy0), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle((x0 - sx0, y0 - sy0 + 12, x1 - sx0, y1 - sy0 + 12), radius, fill=theme["shadow"])
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(20)), (sx0, sy0))
+    region = img.crop(box).filter(ImageFilter.GaussianBlur(blur))
+    region = Image.alpha_composite(region, Image.new("RGBA", (w, h), theme["tint"]))
+    shine = Image.linear_gradient("L").resize((w, h)).point(lambda v: int((255 - v) * theme["highlight"]))
+    region = Image.alpha_composite(region, Image.merge("RGBA", (*[Image.new("L", (w, h), 255)] * 3, shine)))
+    img.paste(region, (x0, y0), rounded_mask((w, h), radius))
+    rim = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(rim).rounded_rectangle((0, 0, w - 1, h - 1), radius, outline=theme["rim"], width=2)
+    img.alpha_composite(rim, (x0, y0))
+
+
+def wrap_lines(draw, text, face, width):
+    lines, line = [], ""
+    for word in text.split():
+        candidate = f"{line} {word}".strip()
+        if draw.textlength(candidate, font=face) > width and line:
+            lines.append(line)
+            line = word
+        else:
+            line = candidate
+    return lines + ([line] if line else [])
+
+
+def inset_rect(rect, inset):
+    x, y, w, h = rect
+    return (x + inset, y + inset, w - 2 * inset, h - 2 * inset)
+
+
+def box_of(rect, inset=0):
+    x, y, w, h = rect
+    return (x + inset, y + inset, x + w - inset, y + h - inset)
+
+
+def render_plate(pack, bg, scene, number, total, rects, avatar_rect):
     key, name, phase, hook, _, slots, mode = scene
-    dark, panel, gold, mint, cream = pack["colors"]
-    art = Image.open(ROOT / "art" / f'{pack["art"]}.jpg').convert("RGB")
-    art = Image.blend(art, Image.new("RGB", art.size, dark), .54 if slots else .32)
-    d = ImageDraw.Draw(art)
-    d.line((80, 66, 1840, 66), fill=gold, width=2)
-    d.text((80, 83), f'{pack["brand"]}  /  {phase}', font=font(29, "segoeuib.ttf"), fill=gold)
-    d.text((1840, 85), f"{number:02d} / {total:02d}", font=font(27), fill=gold, anchor="ra")
+    T = pack["theme"]
+    img = bg.copy()
     title = name.removeprefix("Workshop ")
     if slots:
-        d.text((76, 110), title, font=font(72, "georgia.ttf"), fill=cream)
-        if key == "route-map":
-            for idx, label in enumerate(("01 / SELECT", "02 / STUDY", "03 / PRACTICE", "04 / VERIFY")):
-                x = 80 + 300 * idx
-                d.rounded_rectangle((x, 217, x + 280, 278), radius=9, fill=dark, outline=gold, width=2)
-                d.text((x + 20, 230), label, font=font(25, "segoeuib.ttf"), fill=cream)
-        if key == "badge-vault":
-            for offset in range(0, 630, 106):
-                y = 247 + offset
-                d.polygon([(143, y), (179, y + 34), (143, y + 68), (107, y + 34)], outline=gold, width=2)
-                d.polygon([(143, y + 21), (158, y + 34), (143, y + 47), (128, y + 34)], fill=mint)
-        for label, (x, y, w, h) in zip(slots, rects):
-            d.rounded_rectangle((x - 3, y - 3, x + w + 3, y + h + 3), 8, fill=panel, outline=mint, width=2)
-            for gy in range(y + 26, y + h - 15, 30):
-                for gx in range(x + 24, x + w - 15, 30):
-                    d.point((gx, gy), fill=mint)
-            d.rectangle((x + 25, y + 22, x + 250, y + 57), fill=dark)
-            d.text((x + 36, y + 27), "LIVE INPUT SLOT", font=font(19, "segoeuib.ttf"), fill=mint)
-            d.text((x + w // 2, y + h // 2), label, font=font(37, "segoeuib.ttf"), fill=cream, anchor="mm")
-            d.text((x + w // 2, y + h // 2 + 47), "Choose a window in OBS", font=font(23), fill=gold, anchor="mm")
-        x, y, w, h = avatar_rect
-        if w > 200:
-            d.rounded_rectangle((x, y, x + w, y + h), 16, fill=dark, outline=gold, width=2)
-            d.text((x + w // 2, y - 23), "HOST", font=font(23, "segoeuib.ttf"), fill=gold, anchor="ms")
+        glass(img, (28, 24, 1892, 100), 22, T)
+        d = ImageDraw.Draw(img)
+        d.text((58, 62), title, font=font(40, "segoeuib.ttf"), fill=T["text"], anchor="lm")
+        px = 58 + d.textlength(title, font=font(40, "segoeuib.ttf")) + 24
+        pw = d.textlength(phase, font=font(19, "segoeuib.ttf")) + 32
+        d.rounded_rectangle((px, 44, px + pw, 80), 18, fill=T["accent"])
+        d.text((px + pw / 2, 62), phase, font=font(19, "segoeuib.ttf"), fill=T["pill_text"], anchor="mm")
+        if len(slots) == 2:
+            d.text((px + pw + 24, 62), hook, font=font(24), fill=T["muted"], anchor="lm")
+        d.text((1862, 62), f'{pack["brand"]}   {number:02d} / {total:02d}', font=font(21, "segoeuib.ttf"), fill=T["muted"], anchor="rm")
+        for label, rect in zip(slots, rects):
+            glass(img, box_of(rect), 26, T)
+            x, y, w, h = rect
+            d = ImageDraw.Draw(img)
+            d.text((x + w / 2, y + h / 2 - 18), label, font=font(40, "segoeuib.ttf"), fill=T["muted"], anchor="mm")
+            d.text((x + w / 2, y + h / 2 + 30), "Window capture  /  choose a window in OBS", font=font(22), fill=T["muted"], anchor="mm")
+        if len(slots) == 1:
+            rail = (1532, 124, 1892, 576)
+            glass(img, rail, 26, T)
+            d = ImageDraw.Draw(img)
+            d.text((1560, 160), phase, font=font(20, "segoeuib.ttf"), fill=T["accent"])
+            y = 200
+            for line in wrap_lines(d, hook, font(32, "segoeuib.ttf"), 304):
+                d.text((1560, y), line, font=font(32, "segoeuib.ttf"), fill=T["text"])
+                y += 42
+            if key == "route-map":
+                for idx, label in enumerate(("01  SELECT", "02  STUDY", "03  PRACTICE", "04  VERIFY")):
+                    top = y + 24 + idx * 62
+                    d.rounded_rectangle((1560, top, 1864, top + 48), 14, outline=T["accent"], width=2)
+                    d.text((1580, top + 24), label, font=font(22, "segoeuib.ttf"), fill=T["text"], anchor="lm")
+            if key == "badge-vault":
+                for idx in range(5):
+                    cx, cy = 1590 + idx * 62, y + 70
+                    d.polygon([(cx, cy - 26), (cx + 26, cy), (cx, cy + 26), (cx - 26, cy)], outline=T["accent"], width=3)
+                    d.polygon([(cx, cy - 10), (cx + 10, cy), (cx, cy + 10), (cx - 10, cy)], fill=T["accent"])
     else:
-        for radius in (115, 150, 200):
-            d.arc((90 - radius, 360 - radius, 90 + radius, 360 + radius), 280, 65, fill=gold, width=2)
-        d.text((115, 317), title, font=font(112, "georgia.ttf"), fill=cream)
-        d.text((124, 478), hook, font=font(39), fill=cream)
-        d.line((125, 581, 340, 581), fill=mint, width=5)
-        d.text((125, 618), pack["tagline"], font=font(29), fill=gold)
-    d.line((80, 1008, 1840, 1008), fill=gold, width=2)
-    d.text((80, 1026), hook if slots else "OBS SCENE GALLERY", font=font(26), fill=cream)
-    d.text((1840, 1026), "1920 x 1080   /   STREAM COLLECTION", font=font(20), fill=mint, anchor="ra")
-    return art
+        glass(img, (28, 28, 1096, 1052), 32, T)
+        d = ImageDraw.Draw(img)
+        d.text((88, 104), f'{pack["brand"]}   /   {phase}', font=font(28, "segoeuib.ttf"), fill=T["accent"])
+        y = 300
+        for line in wrap_lines(d, title, font(128, "georgiab.ttf"), 940):
+            d.text((82, y), line, font=font(128, "georgiab.ttf"), fill=T["text"])
+            y += 150
+        for line in wrap_lines(d, hook, font(46), 940):
+            d.text((88, y + 20), line, font=font(46), fill=T["text"])
+            y += 60
+        d.rounded_rectangle((88, y + 70, 300, y + 76), 3, fill=T["accent"])
+        d.text((88, y + 104), pack["tagline"], font=font(30), fill=T["muted"])
+        d.text((88, 992), f"{number:02d} / {total:02d}", font=font(24, "segoeuib.ttf"), fill=T["muted"], anchor="lm")
+    glass(img, box_of(avatar_rect), 22 if avatar_rect[2] < 300 else 30, T)
+    return img
+
+
+def render_host(plate, pack, avatar_rect, mode):
+    """Avatar card cut from the finished plate, so it stays readable when placed over a capture."""
+    x, y, w, h = avatar_rect
+    card = plate.crop(box_of(avatar_rect))
+    inset = 10 if w < 300 else 18
+    iw, ih = w - 2 * inset, h - 2 * inset
+    pic = Image.open(ROOT / "art" / ("avatar.png" if mode == "avatar" else f"{mode}.jpg")).convert("RGBA")
+    if mode == "portrait":
+        pic = ImageOps.fit(pic, (iw, ih), Image.Resampling.LANCZOS)
+        pic.putalpha(rounded_mask(pic.size, 20))
+        card.alpha_composite(pic, (inset, inset))
+    else:
+        pic.thumbnail((iw, ih), Image.Resampling.LANCZOS)
+        if mode == "poses":
+            pic.putalpha(rounded_mask(pic.size, 20))
+            card.alpha_composite(pic, ((w - pic.width) // 2, (h - pic.height) // 2))
+        else:
+            card.alpha_composite(pic, ((w - pic.width) // 2, h - inset - pic.height))
+    card.putalpha(rounded_mask(card.size, 22 if w < 300 else 30))
+    return card
 
 
 def natural_size(src, stream_layout, assets):
@@ -173,7 +276,7 @@ def legacy_preview(pack, scene, lookup, assets):
             fitted.thumbnail((max(1, int(w)), max(1, int(h))), Image.Resampling.LANCZOS)
             canvas_image.paste(fitted, (int(x + (w - fitted.width) / 2), int(y + h - fitted.height)), fitted)
         else:
-            d.rectangle(box, fill=panel, outline=mint, width=3)
+            d.rectangle(box, fill=dark, outline=cream, width=3)
             exe = src["settings"].get("window", "").rsplit(":", 1)[-1] or "window"
             cx = (max(box[0], 0) + min(box[2], W)) // 2
             cy = (max(box[1], 0) + min(box[3], H)) // 2
@@ -310,14 +413,17 @@ def build_pack(out, slug, pack, scratch):
     top_level = {"transitions": [], "quick_transitions": [], "current_transition": "Fade", "transition_duration": 300}
     legacy = slug == "kardboard-code"
     total = len(pack["scenes"])
+    bg = background(pack["theme"])
 
     if legacy:
         snapshot, by_name, crops = load_legacy()
         top_level.update(copy.deepcopy(snapshot["collection"]))
-        with Image.open(ROOT / "art" / "workshop.jpg") as workshop:
-            stand_in = ImageOps.fit(workshop.convert("RGB"), (1672, 941), Image.Resampling.LANCZOS)
-        ImageDraw.Draw(stand_in).text((70, 820), "STARTING SOON", font=font(76, "georgiab.ttf"), fill=pack["colors"][4])
-        stand_in.save(assets / "legacy-starting-soon.jpg", quality=90, optimize=True)
+        stand_in = background(pack["theme"], (1672, 941))
+        glass(stand_in, (60, 300, 1100, 640), 32, pack["theme"])
+        draw = ImageDraw.Draw(stand_in)
+        draw.text((110, 420), "Starting soon", font=font(110, "georgiab.ttf"), fill=pack["theme"]["text"], anchor="lm")
+        draw.text((116, 540), pack["tagline"], font=font(36), fill=pack["theme"]["muted"], anchor="lm")
+        stand_in.convert("RGB").save(assets / "legacy-starting-soon.jpg", quality=90, optimize=True)
         sources.extend(copy.deepcopy(snapshot["sources"]))
         lookup = {s["uuid"]: s for s in sources}
         total += len(snapshot["scene_order"])
@@ -340,57 +446,52 @@ def build_pack(out, slug, pack, scratch):
     for n, scene in enumerate(pack["scenes"], 1):
         key, name, phase, hook, how, slots, mode = scene
         rects, avatar_rect = geometry(slug, key, slots)
-        frame = draw_frame(pack, scene, n, len(pack["scenes"]), rects, avatar_rect)
+        plate_image = render_plate(pack, bg, scene, n, len(pack["scenes"]), rects, avatar_rect)
         plate = assets / f"{key}-stage.jpg"
-        frame.save(plate, quality=91, optimize=True)
-        pic = ROOT / "art" / ("avatar.png" if mode == "avatar" else f"{mode}.jpg")
-        image = Image.open(pic).convert("RGBA")
-        x, y, w, h = avatar_rect
-        if mode == "portrait":
-            image = ImageOps.fit(image, (w, h), Image.Resampling.LANCZOS)
-        else:
-            image.thumbnail((w, h), Image.Resampling.LANCZOS)
-        x += (w - image.width) // 2
-        y += (h - image.height) // 2
+        plate_image.convert("RGB").save(plate, quality=92, optimize=True)
+        card = render_host(plate_image, pack, avatar_rect, mode)
         host_file = assets / f"{key}-host.png"
-        image.save(host_file, optimize=True)
-        with Image.open(plate) as plate_image:
-            frame = plate_image.convert("RGB")
-        frame.paste(image, (x, y), image)
+        card.save(host_file, optimize=True)
+        preview_image = plate_image.copy()
+        preview_image.alpha_composite(card, avatar_rect[:2])
         preview = dest / f"{key}.webp"
-        frame.resize((1280, 720), Image.Resampling.LANCZOS).save(preview, quality=88, method=6)
+        preview_image.convert("RGB").resize((1280, 720), Image.Resampling.LANCZOS).save(preview, quality=90, method=6)
         stage = source(slug, f"{name} / Stage plate", "image_source", {"file": ASSET_PREFIX + plate.name})
         host = source(slug, f"{name} / Host art", "image_source", {"file": ASSET_PREFIX + host_file.name})
-        items = [item(stage, 1), item(host, 2)]
-        items[1]["pos"] = {"x": x, "y": y}
+        items = [item(stage, 1)]
+        host_item = item(host, 0)
+        host_item["pos"] = {"x": avatar_rect[0], "y": avatar_rect[1]}
         sources.extend((stage, host))
         host_kind = "a static transparent seated avatar" if mode == "avatar" else "a static character portrait" if mode == "portrait" else "a static lineup of character poses"
         elements = [
-            "Stage plate (shown, locked): background, title, labels, frame outlines and placeholder cues in one image. Unlock only to move or replace it."
+            "Stage plate (shown, locked): gradient background, title strip, frosted panels and placeholder labels in one image. Unlock only to move or replace it."
             + {"route-map": " The four route markers are a pacing guide, not live progress.",
-               "badge-vault": " The brass diamonds are decorative, not earned badges."}.get(key, ""),
-            f"Host art (shown, locked): {host_kind}. Change Image properties to replace it; hide it when using a live avatar.",
+               "badge-vault": " The gold diamonds are decorative, not earned badges."}.get(key, ""),
         ]
+        host_line = f"Host art (shown, locked, above the captures): {host_kind} on its own frosted card. Change Image properties to replace it; hide it when using a live avatar."
         for label, rect in zip(slots, rects):
             if legacy:
                 bound = by_name[SLOT_BINDINGS[label]]
-                items.append(item(bound, len(items) + 1, rect, visible=False, locked=False, crop=crops[bound["name"]]))
+                items.append(item(bound, len(items) + 1, inset_rect(rect, 10), visible=False, locked=False, crop=crops[bound["name"]]))
                 elements.append(f"{bound['name']} (hidden): your existing {label.lower()} capture, reused from your collection with its original crop and fitted inside the frame. Turn on the eye to show it.")
             else:
                 capture = source(slug, f"{name} / {label}", "window_capture", {"window": ""})
-                items.append(item(capture, len(items) + 1, rect, visible=False, locked=False))
+                items.append(item(capture, len(items) + 1, inset_rect(rect, 10), visible=False, locked=False))
                 sources.append(capture)
                 elements.append(f"{capture['name']} (hidden): open Properties, select a safe window for the {label.lower()} and turn on the eye. It fits inside its frame without stretching.")
+        host_item["id"] = len(items) + 1
+        items.append(host_item)
+        elements.append(host_line)
         if legacy:
             for live in ("VTuberFeed", "PNGTuber+"):
                 bound = by_name[live]
-                items.append(item(bound, len(items) + 1, avatar_rect, visible=False, locked=False, crop=crops[live]))
+                items.append(item(bound, len(items) + 1, inset_rect(avatar_rect, 8), visible=False, locked=False, crop=crops[live]))
             elements.append("VTuberFeed / PNGTuber+ (hidden): your KC camera VTuber window, or PNGTuber+ with its original chroma key. Show one and hide Host art.")
         else:
             live = source(slug, "KC VTuber feed (optional)", "window_capture", {"window": VTUBER_WINDOW})
             if n == 1:
                 sources.append(live)
-            items.append(item(live, len(items) + 1, avatar_rect, visible=False, locked=False, crop=(0, 0, 168, 105)))
+            items.append(item(live, len(items) + 1, inset_rect(avatar_rect, 8), visible=False, locked=False, crop=(0, 0, 168, 105)))
             elements.append("KC VTuber feed (hidden): pre-bound to the KardboardCode Camera Preview window. Show it and hide Host art; on other setups pick your own avatar window.")
         src = source(slug, name, "scene", {"custom_size": False, "id_counter": len(items), "items": items})
         sources.append(src)
@@ -457,8 +558,7 @@ def build_gallery(out, packs):
     template = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     (out / "index.html").write_text(template.replace("<!-- PACKS -->", "\n".join(sections)), encoding="utf-8")
     (out / "gallery.css").write_bytes((ROOT / "web" / "gallery.css").read_bytes())
-    with Image.open(ROOT / "art" / "observatory.jpg") as hero:
-        hero.resize((1440, 810), Image.Resampling.LANCZOS).save(out / "hero.webp", quality=86, method=6)
+    background(PACKS["certz-desk"]["theme"], (1440, 810)).convert("RGB").save(out / "hero.webp", quality=88, method=6)
     (out / ".nojekyll").touch()
 
 

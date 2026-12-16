@@ -4,13 +4,13 @@ An OBS *collection* is the set of scenes and sources. A scene arranges those sou
 
 ```mermaid
 flowchart TD
-    P[Stage plate: full-canvas composition] --> H[Host art: static character image]
-    H --> W[Window inputs: hidden until you enable them]
-    W --> V[Optional live host: hidden until you enable it]
+    P[Stage plate: gradient background, title strip and frosted panels] --> W[Window inputs: hidden until you enable them]
+    W --> H[Host card: static character on its own frosted card]
+    H --> V[Optional live host: hidden until you enable it]
     V --> O[OBS program output]
 ```
 
-The arrows show drawing order, not file dependencies. The stage and static host are locked so an accidental click-drag during rehearsal won't move them. A hidden input still has a pre-positioned rectangle but contributes no picture. The operator owns its choice of window and visibility. Audio has its own path to program output and is not filtered by this diagram. [G1, G2, G5]
+The arrows show drawing order, not file dependencies. The host card sits above the windows so a corner avatar is not covered when you enable the editor. The plates are plain gradients with soft glows and fine grain, with no photographs behind the panels, so the captured windows stay the subject; every panel uses the full canvas with 28 px margins. The stage and static host are locked so an accidental click-drag during rehearsal won't move them. A hidden input still has a pre-positioned rectangle but contributes no picture. The operator owns its choice of window and visibility. Audio has its own path to program output and is not filtered by this diagram. [G1, G2, G5]
 
 ![Practice Round imports with both live captures hidden](../../docs/certz-desk/practice-round.webp)
 
