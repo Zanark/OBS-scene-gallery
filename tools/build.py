@@ -520,6 +520,11 @@ def build_pack(out, slug, pack, scratch):
 
 def build_gallery(out, packs):
     e = html.escape
+
+    def asset_url(path):
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+        return f"{path.relative_to(out).as_posix()}?v={digest}"
+
     sections = []
     for slug, (entries, checksum) in packs.items():
         pack = PACKS[slug]
@@ -528,20 +533,22 @@ def build_gallery(out, packs):
             members = [(n, entry) for n, entry in enumerate(entries, 1) if entry["group"] == group]
             if not members:
                 continue
-            cards = "".join(
-                f'<article id="{slug}-{entry["key"]}"><a href="{slug}/{entry["key"]}.webp">'
-                f'<img src="{slug}/{entry["key"]}.webp" width="1280" height="720" loading="lazy" alt="{e(entry["name"])} OBS scene preview"></a>'
-                f'<div><p class="eyebrow">{n:02d} / {e(entry["phase"])}</p><h3>{e(entry["name"])}</h3><p>{e(entry["how"])}</p></div></article>'
-                for n, entry in members
-            )
-            groups.append(f'<h3 class="group">{e(heading)}</h3><div class="grid">{cards}</div>')
+            cards = []
+            for n, entry in members:
+                preview_url = asset_url(entry["preview"])
+                cards.append(
+                    f'<article id="{slug}-{entry["key"]}"><a href="{preview_url}">'
+                    f'<img src="{preview_url}" width="1280" height="720" loading="lazy" alt="{e(entry["name"])} OBS scene preview"></a>'
+                    f'<div><p class="eyebrow">{n:02d} / {e(entry["phase"])}</p><h3>{e(entry["name"])}</h3><p>{e(entry["how"])}</p></div></article>'
+                )
+            groups.append(f'<h3 class="group">{e(heading)}</h3><div class="grid">{"".join(cards)}</div>')
         swatches = "".join(f'<span style="--swatch:{e(color)}">{e(color)}</span>' for color in pack["colors"])
         sections.append(
             f'<section class="collection" id="{slug}" aria-labelledby="{slug}-title"><header>'
             f'<p class="eyebrow">1080P / {len(entries)} SCENES / WINDOWS OBS</p>'
             f'<h2 id="{slug}-title">{e(pack["name"])}</h2><p>{e(pack["tagline"])}</p><p>{e(pack["summary"])}</p>'
-            f'<div class="actions"><a class="download" href="{slug}.zip" download>Download OBS pack</a>'
-            f'<a href="{slug}/manual.pdf">Illustrated PDF manual</a></div>'
+            f'<div class="actions"><a class="download" href="{slug}.zip?v={checksum[:16]}" download>Download OBS pack</a>'
+            f'<a href="{asset_url(out / slug / "manual.pdf")}">Illustrated PDF manual</a></div>'
             f'<div class="swatches" aria-label="Color palette">{swatches}</div>'
             f'<details><summary>ZIP checksum</summary><code>{checksum}</code></details></header>'
             + "".join(groups) + '</section>'

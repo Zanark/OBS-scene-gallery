@@ -139,13 +139,17 @@ def verify(out, slug, pack, html):
                 for block in page.get_text("blocks"):
                     assert page.rect.contains(fitz.Rect(block[:4])), (slug, idx, block)
         for webp in dest.glob("*.webp"):
-            assert f'{slug}/{webp.name}"' in html
+            digest = hashlib.sha256(webp.read_bytes()).hexdigest()[:16]
+            url = f"{slug}/{webp.name}?v={digest}"
+            assert f'href="{url}"' in html and f'src="{url}"' in html, url
             with Image.open(webp) as preview:
                 assert preview.size == (1280, 720)
                 preview.verify()
         assert len(list(dest.glob("*.webp"))) == len(order)
-        for link in (f"{slug}.zip", f"{slug}/manual.pdf"):
-            assert f'href="{link}"' in html
+        for file in (archive, path):
+            digest = hashlib.sha256(file.read_bytes()).hexdigest()[:16]
+            url = f"{file.relative_to(out).as_posix()}?v={digest}"
+            assert f'href="{url}"' in html, url
     extra = f", {compared} original scene items matched" if compared else ""
     print(f"{slug}: {len(order)} scenes, package, PDF and gallery verified{extra}")
 
