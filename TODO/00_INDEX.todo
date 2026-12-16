@@ -2,7 +2,7 @@ Status: Done
 Milestone: Edition 01
 Dependencies: None
 Purpose: Index the work needed for a free-to-use OBS scene gallery.
-Tasks: Track 01_COLLECTIONS, 02_DELIVERY, 03_DEVELOPMENT_LEDGER, 04_LEGACY_IMPORT and 05_GAMING.
+Tasks: Track 01_COLLECTIONS, 02_DELIVERY, 03_DEVELOPMENT_LEDGER, 04_LEGACY_IMPORT, 05_GAMING and 06_CATEGORIES_CHAT.
 Acceptance criteria: Keep each workstream and its evidence independently readable.
-Completion evidence: Five completed numbered workstreams, with linked GitHub issues and a dedicated Project: https://github.com/users/Zanark/projects/23.
+Completion evidence: Numbered workstreams have linked GitHub issues and a dedicated Project: https://github.com/users/Zanark/projects/23.
 Completion log: 2026-12-16 — Published Edition 01 and verified the public asset manifest; added and published Game Night.

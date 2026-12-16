@@ -1,4 +1,4 @@
-"""Source of truth for scene order, stage geometry and operator copy."""
+"""Streaming scene order, stage geometry and operator copy."""
 
 PACKS = {
     "certz-desk": {

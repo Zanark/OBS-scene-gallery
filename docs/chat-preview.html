@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rolling chat prototype | OBS Scene Gallery</title>
+  <link rel="stylesheet" href="gallery.css">
+  <link rel="stylesheet" href="chat-preview.css">
+  <script src="chat-preview.js" defer></script>
+</head>
+<body>
+  <header class="mast"><a href="./#streaming">OBS Scene Gallery</a></header>
+  <main>
+    <h1>Rolling chat</h1>
+    <p>Prototype with sample messages. No account is connected. The game and chat occupy separate areas of the 1920 × 1080 layout.</p>
+    <div class="actions">
+      <button type="button" id="next">Next message</button>
+      <button type="button" id="burst">Simulate a burst</button>
+      <button type="button" id="remove">Remove latest message</button>
+      <button type="button" id="reset">Reset</button>
+    </div>
+    <div class="chat-stage">
+      <div class="game-placeholder"><span>16:9 Game Capture</span></div>
+      <section class="chat-rail" aria-labelledby="sample-chat-title">
+        <h2 id="sample-chat-title">Sample chat</h2>
+        <div class="chat-window"><ul id="messages" role="log" aria-label="Sample messages"></ul></div>
+      </section>
+    </div>
+    <p id="chat-status" role="status">No sample messages yet.</p>
+  </main>
+</body>
+</html>

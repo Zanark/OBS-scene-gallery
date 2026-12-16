@@ -14,7 +14,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from catalog import GAME_CAPTURE_NAME, PACKS, SLOT_BINDINGS, geometry
+from Streaming.catalog import GAME_CAPTURE_NAME, PACKS, SLOT_BINDINGS, geometry
 sys.path.insert(0, str(ROOT / "tools"))
 from import_legacy import DEFAULT as LEGACY_ORIGIN, STREAM_SUFFIX, VIDEO_SCALE
 

@@ -20,7 +20,7 @@ from reportlab.pdfgen import canvas
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from catalog import GAME_CAPTURE_NAME, GAME_CAPTURE_SETTINGS, LEGACY_NOTES, PACKS, SLOT_BINDINGS, geometry
+from Streaming.catalog import GAME_CAPTURE_NAME, GAME_CAPTURE_SETTINGS, LEGACY_NOTES, PACKS, SLOT_BINDINGS, geometry
 from tools.gaming_art import ART_LABELS, illustration
 
 ASSET_PREFIX = "__GALLERY_ASSETS__/"
@@ -648,7 +648,8 @@ def build_gallery(out, packs):
         )
     template = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     (out / "index.html").write_text(template.replace("<!-- PACKS -->", "\n".join(sections)), encoding="utf-8")
-    (out / "gallery.css").write_bytes((ROOT / "web" / "gallery.css").read_bytes())
+    for name in ("gallery.css", "chat-preview.html", "chat-preview.css", "chat-preview.js"):
+        (out / name).write_bytes((ROOT / "web" / name).read_bytes())
     background(PACKS["certz-desk"]["theme"], (1440, 810)).convert("RGB").save(out / "hero.webp", quality=88, method=6)
     (out / ".nojekyll").touch()
 

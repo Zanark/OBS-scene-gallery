@@ -1,6 +1,6 @@
 # OBS Scene Gallery
 
-Three downloadable 1080p OBS scene collections. [Browse every scene on the gallery](https://zanark.github.io/OBS-scene-gallery/).
+Collections are organized into [Streaming](Streaming/README.md) and [Recording](Recording/README.md). All three existing 1080p packs are Streaming releases. No dedicated Recording pack is published yet. [Browse the gallery](https://zanark.github.io/OBS-scene-gallery/).
 
 | Collection | Download | Manual |
 |---|---|---|

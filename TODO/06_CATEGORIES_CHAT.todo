@@ -1,0 +1,9 @@
+Status: Done
+Milestone: Categories and chat prototype
+Dependencies: 02_DELIVERY, 05_GAMING
+Purpose: Separate streaming and recording collections and establish a practical rolling-chat design without covering important content.
+Tasks: Move the streaming catalogue into its category, add gallery navigation, document provider tradeoffs and scene placement, and create a labeled synthetic chat demo.
+Acceptance criteria: All 34 existing scenes keep their download and preview links. Recording is visibly empty. The interactive prototype shows a rolling rail beside gameplay and never connects to a real account.
+Completion evidence: Existing pack manifests and manual/download links passed the package verifier without changing published asset bytes. An isolated Edge run exercised new messages, burst animation, the 30-message buffer, removal and reset.
+Completion log: 2026-12-16 — Implemented the category split and reviewed the chat design and browser demo. Live OBS integration remains outside this prototype.
+Issue: https://github.com/Zanark/OBS-scene-gallery/issues/6

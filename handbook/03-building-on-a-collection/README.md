@@ -20,7 +20,7 @@ The importer is a *copy with three exceptions*, not a translation. Every source 
 2. **Name collision.** Both collections have scenes named Intro, LC-Daily and CodeSpace with the same UUIDs. The newer Video versions keep the original names. The Stream layouts become `… · Stream layout`, with a UUID derived from the original so the lineage stays traceable.
 3. **Private values.** Browser-source URLs embed a personal Spotify/Amuse widget token, and one image used an absolute `C:\Users\…` path. Both are removed from the public snapshot and listed by source UUID in `removedPrivateValues`.
 
-**Why share sources instead of copying them?** OBS sources are referenced, not embedded: one `LeetCode Question` source can appear in several scenes, each with its own crop and transform. The Workshop scenes reference the *same* sources (`SLOT_BINDINGS` in `catalog.py`), so choosing the window once updates every scene that uses it. The crop is copied per item from the first original scene that used that source. [L2]
+**Why share sources instead of copying them?** OBS sources are referenced, not embedded: one `LeetCode Question` source can appear in several scenes, each with its own crop and transform. The Workshop scenes reference the *same* sources (`SLOT_BINDINGS` in `Streaming/catalog.py`), so choosing the window once updates every scene that uses it. The crop is copied per item from the first original scene that used that source. [L2]
 
 ## Verification as a join
 
@@ -37,6 +37,6 @@ The importer is a *copy with three exceptions*, not a translation. Every source 
 | Evidence ID | Source and scope |
 |---|---|
 | L1 | [`tools/import_legacy.py`](../../tools/import_legacy.py): sanitising snapshot; scale factor and suffix rule. |
-| L2 | [`catalog.py`](../../catalog.py) `SLOT_BINDINGS` and [`tools/build.py`](../../tools/build.py) `build_pack`: shared-source Workshop items. |
+| L2 | [`Streaming/catalog.py`](../../Streaming/catalog.py) `SLOT_BINDINGS` and [`tools/build.py`](../../tools/build.py) `build_pack`: shared-source Workshop items. |
 | L3 | [`tools/verify.py`](../../tools/verify.py) `check_legacy`: item-by-item join against the original files. |
 | L4 | [`tools/verify_obs.py`](../../tools/verify_obs.py): libobs load, type, filter-count and position checks. |
