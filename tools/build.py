@@ -762,11 +762,14 @@ def build_gallery(out, packs):
         digest = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
         return f"{path.relative_to(out).as_posix()}?v={digest}"
 
+    def publish_text(name, text):
+        (out / name).write_text(text, encoding="utf-8", newline="\n")
+
     for name in ("gallery.css", "chat-preview.css", "chat-preview.js"):
-        (out / name).write_bytes((ROOT / "web" / name).read_bytes())
-    (out / "chat-widget.css").write_bytes(widget_css(gaming=True))
-    (out / "chat-widget.js").write_bytes((CHAT / "widget.js").read_bytes())
-    (out / "chat-font-license.txt").write_bytes(FONT_LICENSE.read_bytes())
+        publish_text(name, (ROOT / "web" / name).read_text(encoding="utf-8"))
+    publish_text("chat-widget.css", widget_css(gaming=True).decode("utf-8").replace("\r\n", "\n"))
+    publish_text("chat-widget.js", (CHAT / "widget.js").read_text(encoding="utf-8"))
+    publish_text("chat-font-license.txt", FONT_LICENSE.read_text(encoding="utf-8"))
     scenes, groups = [], []
     for slug, (entries, _) in packs.items():
         _, accent, row = CHAT_STYLES[slug]
@@ -795,7 +798,7 @@ def build_gallery(out, packs):
             .replace("__STAGE_STYLE__", e(default["style"])))
     for name in ("gallery.css", "chat-preview.css", "chat-preview.js", "chat-widget.css", "chat-widget.js"):
         demo = demo.replace(f'"{name}"', f'"{asset_url(out / name)}"')
-    (out / "chat-preview.html").write_text(demo, encoding="utf-8")
+    publish_text("chat-preview.html", demo)
     examples_url = asset_url(out / "chat-preview.html")
 
     sections = []
@@ -835,7 +838,8 @@ def build_gallery(out, packs):
         )
     template = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     index = template.replace("<!-- PACKS -->", "\n".join(sections))
-    (out / "index.html").write_text(index.replace("__CHAT_PREVIEW__", asset_url(out / "chat-preview.html")), encoding="utf-8")
+    index = index.replace('"gallery.css"', f'"{asset_url(out / "gallery.css")}"')
+    publish_text("index.html", index.replace("__CHAT_PREVIEW__", examples_url))
     background(PACKS["certz-desk"]["theme"], (1440, 810)).convert("RGB").save(out / "hero.webp", quality=88, method=6)
     (out / ".nojekyll").touch()
 

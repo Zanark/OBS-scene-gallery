@@ -183,7 +183,8 @@ def versioned_url(out, path):
 
 
 def check_widget_css(css, gaming):
-    common = (CHAT_DIR / "widget.css").read_bytes()
+    common = (CHAT_DIR / "widget.css").read_text(encoding="utf-8").encode()
+    css = css.replace(b"\r\n", b"\n")
     if gaming:
         font = base64.b64encode((ART_DIR / "Oxanium.ttf").read_bytes())
         assert css.startswith(b'@font-face { font-family: Oxanium;')
@@ -197,6 +198,7 @@ def check_gallery(out, html):
     assert all(f'id="{slug}"' in streaming for slug in PACKS)
     assert 'No dedicated recording collections are published yet.' in html
     assert versioned_url(out, out / "chat-preview.html") in html
+    assert versioned_url(out, out / "gallery.css") in html
     demo = (out / "chat-preview.html").read_text(encoding="utf-8")
     assert "__STAGE_" not in demo
     data = json.loads(demo.split('id="scene-data">', 1)[1].split("</script>", 1)[0])
@@ -222,11 +224,11 @@ def check_gallery(out, html):
             target = f"{demo_url}&scene={id_}&platform={platform}"
             assert f'href="{markup.escape(target)}"' in html, target
         assert f'src="{scene["stills"]["twitch"]}"' in html, id_
-    for path in ("chat-preview.css", "chat-preview.js", "chat-widget.css", "chat-widget.js"):
+    for path in ("gallery.css", "chat-preview.css", "chat-preview.js", "chat-widget.css", "chat-widget.js"):
         assert versioned_url(out, out / path) in demo, path
     check_widget_css((out / "chat-widget.css").read_bytes(), gaming=True)
-    assert (out / "chat-widget.js").read_bytes() == (CHAT_DIR / "widget.js").read_bytes()
-    assert (out / "chat-font-license.txt").read_bytes() == (ART_DIR / "OFL-Oxanium.txt").read_bytes()
+    for dest, source in (("chat-widget.js", CHAT_DIR / "widget.js"), ("chat-font-license.txt", ART_DIR / "OFL-Oxanium.txt")):
+        assert (out / dest).read_bytes() == source.read_text(encoding="utf-8").encode(), dest
 
 
 def verify(out, slug, pack, html):
