@@ -1,0 +1,9 @@
+Status: Active
+Milestone: Edition 01
+Dependencies: 01_COLLECTIONS
+Purpose: Publish previews and downloads from one reviewed candidate.
+Tasks: Render every preview; provide a per-collection PDF; verify ZIPs, links and the public Pages deployment.
+Acceptance criteria: The live static website serves all scene previews and both exact ZIPs and manuals.
+Completion evidence: Public URL and independently fetched artifact hashes.
+Completion log: 2026-12-16 — Prepared the first Pages candidate.
+Issue: https://github.com/Zanark/OBS-scene-gallery/issues/2

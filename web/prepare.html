@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prepare your OBS pack</title>
+<style>
+body { max-width: 42rem; margin: 4rem auto; padding: 0 1rem; font: 1rem/1.6 system-ui; background: #101714; color: #eaf3ec; color-scheme: dark; }
+label,input,button { display: block; font: inherit; margin-block: .5rem; }
+input { width: min(96%, 40rem); padding: .6rem; }
+button { background: #94ebbd; color: #10251a; border: 0; padding: .55rem 1rem; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>Prepare this OBS collection</h1>
+<p>Extract the whole ZIP. Paste the <strong>absolute path to the folder containing this page and the assets folder</strong>. This tool runs entirely offline. It cannot verify the typed folder; use your file manager to copy it.</p>
+<p>Windows example: <code>C:\Streams\my-pack</code>. Mac/Linux example: <code>/home/me/Streams/my-pack</code>. The artwork can be relinked across systems; the pre-positioned window captures are Windows sources.</p>
+<form id="prepare">
+  <label for="folder">Extracted pack folder</label>
+  <input id="folder" required autocomplete="off" spellcheck="false">
+  <button type="submit">Download import-ready JSON</button>
+</form>
+<p id="status" role="status"></p>
+<p>In OBS, select <strong>Scene Collection &gt; Import</strong> and choose the downloaded JSON. Keep the pack folder in place. If you move it, prepare again or relink the existing collection through OBS.</p>
+<script id="collection" type="application/json">__PACK_PAYLOAD__</script>
+<script>
+const folderField = document.getElementById("folder");
+const status = document.getElementById("status");
+document.getElementById("prepare").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const raw = folderField.value.trim().replace(/^"(.*)"$/, "$1");
+  const isWindows = /^[a-z]:[\\/]/i.test(raw) || /^\\\\[^\\]+\\[^\\]+/.test(raw);
+  if ((!isWindows && !raw.startsWith("/")) || /[\u0000-\u001f]/.test(raw)) {
+    status.textContent = "Enter an absolute local folder path, not a URL or relative path.";
+    return;
+  }
+  const sep = isWindows ? "\\" : "/";
+  const base = (isWindows ? raw.replaceAll("/", "\\") : raw).replace(/[\\/]+$/, "");
+  const collection = JSON.parse(document.getElementById("collection").textContent);
+  for (const source of collection.sources) {
+    if (source.id === "image_source") {
+      source.settings.file = base + sep + "assets" + sep + source.settings.file.split("/").pop();
+    }
+  }
+  const url = URL.createObjectURL(new Blob([JSON.stringify(collection, null, 2) + "\n"], {type: "application/json"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "__PACK_SLUG__.json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  status.textContent = "JSON download requested. Check your browser downloads, then import the JSON in OBS.";
+});
+</script>
+</body>
+</html>

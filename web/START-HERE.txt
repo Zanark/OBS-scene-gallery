@@ -1,0 +1,21 @@
+OBS SCENE GALLERY / WINDOWS OBS 1080P
+
+1. Extract the entire ZIP to the folder where you want it to stay.
+2. Open Prepare.html and paste the absolute path of the extracted pack folder.
+   The page works offline and downloads the import-ready JSON.
+   Alternatively, run Prepare-Windows.ps1 from an allowed PowerShell session;
+   it validates the asset files and writes the JSON into the pack folder.
+3. In OBS, use Scene Collection > Import, select that JSON and switch to the new
+   collection. Set your own profile's Base (Canvas) Resolution to 1920 x 1080.
+4. Open manual.pdf for the visual scene index and instructions.
+5. To share a window, double-click its hidden source, choose a safe window and
+   turn on the source eye. Audio, platform account and streaming settings are yours.
+
+Do not import collection.template directly. Do not move the assets after
+preparing; if you do, prepare again or use OBS Check for Missing Files to
+preserve your existing scene edits. There are no bundled stream keys, profiles,
+third-party widgets, or preselected windows.
+
+The default looks are artwork and static KC art, not a live avatar rig.
+Each scene includes an optional hidden live-avatar capture. The Window Capture
+sources target Windows OBS; substitute platform-native sources on Mac/Linux.
