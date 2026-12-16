@@ -2,8 +2,8 @@ Status: Done
 Milestone: Game Night
 Dependencies: 01_COLLECTIONS, 02_DELIVERY
 Purpose: Add a dedicated Windows OBS collection for video-game streams without changing the existing scene layouts.
-Tasks: Build full-screen gameplay variants with a shared Game Capture target, plus capture-free holding screens. Provide illustrated setup instructions, a downloadable scene pack and live gallery previews.
-Acceptance criteria: Select one game target for both gameplay scenes. Gameplay Clean has no overlays; Gameplay + KC offers the compact host. Holding scenes contain no live video captures. Verify preparation, package, scene graph, PDF and deployed asset links; live gameplay/audio still require rehearsal.
-Completion evidence: OBS 32.2.2 loaded seven scenes and 16 items in an isolated process, including both 1920 x 1080 capture bounds. Verified the nine-page manual and exact public index and 40 asset links at abc8cae. Existing scene templates stayed byte-identical.
-Completion log: 2026-12-16 — Published seven scenes using Windows OBS Game Capture; two gameplay layouts share a target and five holding scenes omit live capture. A chosen game, audio and live avatar still require a local rehearsal.
+Tasks: Build full-screen gameplay variants with a shared Game Capture target and illustrate five capture-free holding screens with original arcade motifs. Provide illustrated setup instructions, a downloadable scene pack and live gallery previews.
+Acceptance criteria: Game Night contains no KC branding, artwork or capture presets. Gameplay Clean has no overlays; Gameplay + Facecam has only a generic camera frame. Both use the same game target. Verify preparation, package, scene graph, PDF and deployed asset links; actual game, audio and camera operation still require rehearsal.
+Completion evidence: OBS 32.2.2 loaded seven unbranded scenes and ten items, including both 1920 x 1080 capture bounds. The build did not call the KC art renderer. The live Game Night section, seven previews, ZIP and nine-page PDF matched fe6754a; the obsolete branded preview returned 404. The other packs and their previews were unchanged.
+Completion log: 2026-12-16 — Published Game Night at abc8cae. Replaced its personal assets and branding at fe6754a with a generic facecam frame and original controller, handheld, arcade stick, cartridge and trophy art.
 Issue: https://github.com/Zanark/OBS-scene-gallery/issues/5
