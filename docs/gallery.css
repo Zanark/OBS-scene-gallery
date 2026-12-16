@@ -44,3 +44,4 @@ article h3 { font-size: 1.65rem; }
 article p { margin: .25rem 0; color: var(--dim); }
 article .eyebrow { color: var(--accent); }
 footer { color: var(--dim); padding-block: 1rem; border-top: 1px solid var(--line); }
+h3.group { margin: 2.2rem 0 1rem; font: 600 1.15rem/1.3 system-ui; letter-spacing: .04em; color: #f1be80; }

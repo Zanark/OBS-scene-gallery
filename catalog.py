@@ -25,17 +25,60 @@ PACKS = {
         "colors": ("#101715", "#1C2B25", "#F1BE80", "#74E9B5", "#FFF1DA"),
         "art": "workshop",
         "scenes": [
-            ("intro", "Intro", "WORKSHOP OPENING", "Pull up a chair. We are going live.", "A new warm-lit take on the legacy Intro, with no external music widget.", (), "portrait"),
-            ("lc-daily", "LC-Daily", "DAILY PROBLEM", "Read the prompt. Map the constraints.", "Keep the question primary and the challenge calendar secondary. Use permitted public material.", ("Problem statement", "Challenge calendar"), "avatar"),
-            ("codespace", "CodeSpace", "LIVE SOLVE", "Work the problem on the bench.", "Put the prompt beside the editor. Increase editor font size before going live.", ("Problem statement", "Code editor"), "avatar"),
-            ("whiteboard", "Whiteboard", "DESIGN SKETCH", "Draw the constraints before the boxes.", "Capture a clean design canvas. Use the avatar rail for commentary.", ("Whiteboard window",), "avatar"),
-            ("notes", "Notes", "REVIEW & RECAP", "Leave the next session a good note.", "Capture a clean notes window with notifications and private tabs hidden.", ("Notes window",), "avatar"),
-            ("focus", "Focus Desk", "QUIET BUILD", "Fewer panels. More room for the work.", "Use the large slot for one terminal, editor or study window.", ("Focus window",), "avatar"),
-            ("coffee", "Coffee Break", "BE RIGHT BACK", "Even cardboard needs a coffee break.", "Cut away from all capture windows while you take a break; mute audio separately.", (), "poses"),
-            ("closing", "Closing Time", "STREAM WRAP", "Box up the work. Save the next step.", "Summarize what shipped and end the stream in OBS.", (), "avatar"),
+            ("intro", "Workshop Intro", "WORKSHOP OPENING", "Pull up a chair. We are going live.", "A warm-lit workshop take on your Intro. Your original Intro is kept unchanged in the same collection.", (), "portrait"),
+            ("lc-daily", "Workshop LC-Daily", "DAILY PROBLEM", "Read the prompt. Map the constraints.", "Keep the question primary and the challenge calendar secondary. Use permitted public material.", ("Problem statement", "Challenge calendar"), "avatar"),
+            ("codespace", "Workshop CodeSpace", "LIVE SOLVE", "Work the problem on the bench.", "Put the prompt beside the editor. Increase editor font size before going live.", ("Problem statement", "Code editor"), "avatar"),
+            ("whiteboard", "Workshop Whiteboard", "DESIGN SKETCH", "Draw the constraints before the boxes.", "Capture a clean design canvas. Use the avatar rail for commentary.", ("Whiteboard window",), "avatar"),
+            ("notes", "Workshop Notes", "REVIEW & RECAP", "Leave the next session a good note.", "Capture a clean notes window with notifications and private tabs hidden.", ("Notes window",), "avatar"),
+            ("focus", "Workshop Focus Desk", "QUIET BUILD", "Fewer panels. More room for the work.", "Use the large slot for one terminal, editor or study window.", ("Focus window",), "avatar"),
+            ("coffee", "Workshop Coffee Break", "BE RIGHT BACK", "Even cardboard needs a coffee break.", "Cut away from all capture windows while you take a break; mute audio separately.", (), "poses"),
+            ("closing", "Workshop Closing Time", "STREAM WRAP", "Box up the work. Save the next step.", "Summarize what shipped and end the stream in OBS.", (), "avatar"),
         ],
     },
 }
+
+COMMON_NOTES = [
+    ("Picture the stack", "OBS draws scene items bottom to top: the stage plate or background first, then host art, then the window sources. An enabled window is fitted inside its slot. Gallery previews model the stack; they are not screenshots of a running broadcast."),
+    ("Changed condition: you moved the folder", "Run preparation again from the new extracted folder. For an existing customized collection, use File > Check for Missing Files instead so you keep your edits. OBS stores an absolute file path after preparation."),
+    ("Quick check: the source is black", "Check the source eye and Properties. Confirm the selected window still exists and is not minimized; a browser tab change renames the window, so reselect it. Try another Windows capture method. Mac/Linux users must replace Window Capture with their platform's source."),
+    ("Quick check: is a break private?", "Not automatically. Break scenes omit desktop-capture slots, but global audio may still be audible. Switch scenes, mute, then confirm program output and audio meters with a short local recording before your first broadcast."),
+    ("Extend without breaking the original", "Duplicate the collection or a scene, change one source at a time, and rehearse. Neither pack includes a profile, stream key or credential."),
+]
+
+PACKS["certz-desk"].update({
+    "intro": "Windows OBS: extract the whole pack, run Prepare-Windows.ps1 (or open Prepare.html), then Scene Collection > Import. Use a 1920 x 1080 canvas. The optional KC VTuber feed is pre-bound to the KardboardCode Camera Preview window; every capture starts hidden.",
+    "summary": "Eight original scenes for a badge-collecting certification journey, with KardboardCode host art.",
+    "new_heading": "Badge Expedition scenes",
+    "notes": [COMMON_NOTES[0], ("Worked example: share a lab safely", "Select Lab Arena, open the Lab window capture and choose one clean sandbox window. Turn on its eye and check the preview, then switch to Campfire and confirm the screen is gone. Never capture a live or proctored exam.")] + COMMON_NOTES[1:],
+})
+PACKS["kardboard-code"].update({
+    "intro": "This pack is your existing KardboardCode collection, imported with its scenes, sources, crops, filters, window bindings and audio devices, plus eight new Workshop scenes wired to those same sources. Extract, prepare, then Scene Collection > Import on a 1920 x 1080 canvas.",
+    "summary": "Built on your KardboardCode_Video and KardboardCode_Stream collections: all 11 original scene layouts are kept, and 8 Workshop scenes reuse your LeetCode, Paint, Obsidian, VTuberFeed and PNGTuber+ sources.",
+    "new_heading": "Workshop Edition scenes (new, wired to your sources)",
+    "notes": [COMMON_NOTES[0], ("What was changed on import", "Nothing structural. The Video collection's 2560 x 1440 layout was scaled by 0.75 onto your 1080p streaming canvas; Stream layouts are unscaled. Private music-widget URLs were blanked and the starting-soon image path replaced. Paste your widget URLs into the browser sources once. Desktop Audio uses the default device and Mic/Aux keeps your saved device ID; on another PC, pick your own in Settings > Audio.")] + COMMON_NOTES[1:],
+})
+
+SLOT_BINDINGS = {
+    "Problem statement": "LeetCode Question",
+    "Challenge calendar": "LeetCode Calendar",
+    "Code editor": "LeetCode CodeSpace",
+    "Whiteboard window": "Window Capture",
+    "Notes window": "Zettlekasten",
+    "Focus window": "Full Page",
+}
+
+LEGACY_NOTES = {
+    "Stream Starting Soon": "Your holding screen: full-frame artwork with the large music widget on the right.",
+    "Intro": "Your intro: the KC camera VTuber feed, large and centred on the colour background.",
+    "LC-Daily": "Your daily-problem view: enlarged streak counter beside the VTuber feed. Question, calendar and streak crops stay hidden, exactly as saved.",
+    "CodeSpace": "Full-page LeetCode capture with the VTuber feed bottom-left. The split question/editor crops are kept, hidden.",
+    "WhiteBoard": "Your Paint window over the colour background, for sketching an approach.",
+    "brb": "Be-right-back card: the brb text with the large music widget.",
+    "Browser": "CareerOS browser window with the VTuber feed in the corner; a ChatGPT window is placed but hidden.",
+    "Obsidian": "Obsidian graph view beside a note, VTuber feed bottom-left.",
+    "stream": "Your earlier 1080p stream layout of {scene}, kept unscaled: PNGTuber+ with its chroma key and a music widget.",
+}
+
 
 def geometry(slug, scene_id, slots):
     if slug == "certz-desk" and scene_id == "badge-vault":

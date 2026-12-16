@@ -1,0 +1,9 @@
+Status: Done
+Milestone: Edition 01
+Dependencies: 01_COLLECTIONS
+Purpose: Build the KardboardCode pack on the owner's existing OBS collection instead of recreating it.
+Tasks: Snapshot KardboardCode_Video.json and KardboardCode_Stream.json with tools/import_legacy.py; scale the 2560 x 1440 Video layouts to the 1080p streaming canvas; strip private widget URLs and absolute paths; wire Workshop scenes to the original sources; verify against the original files and in libobs; restore private values in the local ready-to-import copy.
+Acceptance criteria: Every original scene, source, crop, filter, window binding and audio binding is present in the pack; Workshop slots reference the original sources; no widget token or C:\Users path is published.
+Completion evidence: tools/verify.py matched 42 original scene items (Video x0.75, Stream unscaled) and the snapshot SHA-256 provenance. OBS 32.2.2 libobs loaded 27 scenes and 111 items, with matching versioned types, filter counts, visibility and positions (+/-0.5 px), on two consecutive runs. tools/prepare_local.py restored 5 private values locally.
+Completion log: 2026-12-16 — Replaced the from-scratch KardboardCode pack after review. This does not qualify GUI import, live captures, widget playback or microphone devices.
+Issue: https://github.com/Zanark/OBS-scene-gallery/issues/4

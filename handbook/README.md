@@ -4,7 +4,7 @@ Edition 01 · Windows OBS scene packs · evidence cutoff: December 16, 2026.
 
 **New streamer?** Start with the [Certz Desk PDF](../docs/certz-desk/manual.pdf) or [KardboardCode PDF](../docs/kardboard-code/manual.pdf). They are the illustrated operating edition: start-to-finish setup, clickable scene index, a guide to each element, and recovery examples. [The gallery](../docs/index.html) is the responsive, offline-readable scene catalogue when opened locally with its assets.
 
-**Maintaining the collection?** Read [01: Scene stack](01-scene-stack/README.md) and [02: Packaging and publication](02-build-and-release/README.md). Together they explain how an authored stage becomes something OBS can safely load, what the generator does and where the streamer's configuration begins.
+**Maintaining the collection?** Read [01: Scene stack](01-scene-stack/README.md), [02: Packaging and publication](02-build-and-release/README.md) and [03: Building on an existing collection](03-building-on-a-collection/README.md). Together they explain how an authored stage becomes something OBS can safely load, how the creator's own KardboardCode collection is carried into the pack intact, and where the streamer's configuration begins.
 
 | Evidence ID | Source and scope |
 |---|---|

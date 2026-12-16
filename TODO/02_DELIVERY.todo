@@ -5,5 +5,5 @@ Purpose: Publish previews and downloads from one reviewed candidate.
 Tasks: Render every preview; provide a per-collection PDF; verify ZIPs, links and the public Pages deployment.
 Acceptance criteria: The live static website serves all scene previews and both exact ZIPs and manuals.
 Completion evidence: https://zanark.github.io/OBS-scene-gallery/ served all 23 public files byte-for-byte from 13de4ca673ed6055665d752ceaf5ce889e580373, including 16 scene previews, both ZIPs and both PDFs.
-Completion log: 2026-12-16 — Verified anonymous public delivery of the native-qualified pack revision.
+Completion log: 2026-12-16 — Verified anonymous public delivery of the native-qualified pack revision. Republished with the legacy-import KardboardCode pack; see the latest commit for the verified file manifest.
 Issue: https://github.com/Zanark/OBS-scene-gallery/issues/2

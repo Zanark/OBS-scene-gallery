@@ -1,4 +1,4 @@
-"""Verify the download contract, gallery links, PDF navigation and package isolation."""
+"""Verify the download contract, legacy fidelity, gallery links, PDF navigation and package isolation."""
 
 import argparse
 import hashlib
@@ -13,7 +13,52 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from catalog import PACKS
+from catalog import PACKS, SLOT_BINDINGS
+sys.path.insert(0, str(ROOT / "tools"))
+from import_legacy import DEFAULT as LEGACY_ORIGIN, STREAM_SUFFIX, VIDEO_SCALE
+
+ALLOWED = {"image_source", "scene", "window_capture", "color_source", "browser_source", "text_gdiplus"}
+ITEM_KEYS = ("name", "source_uuid", "visible", "locked", "align", "bounds_type", "bounds_align",
+             "crop_left", "crop_top", "crop_right", "crop_bottom", "rot", "id")
+
+
+def check_legacy(data):
+    """Compare the shipped collection with the creator's original files, item by item."""
+    snapshot = json.loads((ROOT / "legacy" / "kardboard-code.json").read_text(encoding="utf-8"))
+    by_uuid = {s["uuid"]: s for s in data["sources"]}
+    for src in snapshot["sources"]:
+        assert by_uuid[src["uuid"]] == src, src["name"]
+    for key, value in snapshot["collection"].items():
+        assert data[key] == value, key
+    origin = {n: LEGACY_ORIGIN / f"KardboardCode_{n}.json" for n in ("Video", "Stream")}
+    if not all(p.exists() for p in origin.values()):
+        print("kardboard-code: original collections not on this machine; checked against the snapshot only")
+        return 0
+    for name, path in origin.items():
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == snapshot["provenance"][name]["sha256"], f"{name} changed; re-run import_legacy.py"
+    video, stream = (json.loads(origin[n].read_text(encoding="utf-8")) for n in ("Video", "Stream"))
+    by_name = {s["name"]: s for s in data["sources"]}
+    compared = 0
+    for original, factor, suffix in ((video, VIDEO_SCALE, ""), (stream, 1.0, STREAM_SUFFIX)):
+        for src in original["sources"]:
+            if src["id"] != "scene":
+                shipped = by_uuid[src["uuid"]]
+                assert shipped["id"] == src["id"] and shipped["name"] == src["name"]
+                assert [f["id"] for f in shipped.get("filters", [])] == [f["id"] for f in src.get("filters", [])]
+                if src["id"] == "window_capture" and original is video:
+                    assert shipped["settings"] == src["settings"], src["name"]
+                continue
+            shipped = by_name[src["name"] + suffix]
+            items = shipped["settings"]["items"]
+            assert len(items) == len(src["settings"]["items"]), src["name"]
+            for got, want in zip(items, src["settings"]["items"]):
+                assert all(got[k] == want[k] for k in ITEM_KEYS if k in want), (src["name"], want["name"])
+                for k in ("pos", "scale", "bounds"):
+                    for axis in ("x", "y"):
+                        assert abs(got[k][axis] - want[k][axis] * factor) < 1e-3, (src["name"], want["name"], k)
+                compared += 1
+    assert [s["name"] for s in data["scene_order"][:len(snapshot["scene_order"])]] == snapshot["scene_order"]
+    return compared
 
 
 def verify(out, slug, pack, html):
@@ -25,59 +70,75 @@ def verify(out, slug, pack, html):
         prefix = f"{slug}/"
         members = {member.removeprefix(prefix) for member in z.namelist()}
         assert all(m.startswith(prefix) and ".." not in PurePosixPath(m).parts for m in z.namelist())
-        data = z.read(prefix + "collection.template")
+        raw = z.read(prefix + "collection.template")
         prepare = z.read(prefix + "Prepare.html").decode()
-        assert json.loads(prepare.split('type="application/json">')[1].split("</script>")[0]) == json.loads(data)
-        data = json.loads(data)
+        assert json.loads(prepare.split('type="application/json">')[1].split("</script>")[0]) == json.loads(raw)
+        text = raw.decode()
+        assert not re.search(r"[A-Za-z]:[\\/]+Users|6klabs|https?://", text), "private path or URL leaked"
+        data = json.loads(raw)
         assert data["name"] == pack["name"]
-        names = [name for _, name, *_ in pack["scenes"]]
-        assert [s["name"] for s in data["scene_order"]] == names
-        assert data["current_scene"] == data["current_program_scene"] == names[0]
+        new_names = [name for _, name, *_ in pack["scenes"]]
+        order = [s["name"] for s in data["scene_order"]]
+        assert order[-len(new_names):] == new_names and len(set(order)) == len(order)
+        assert data["current_scene"] == data["current_program_scene"] == order[0]
         lookup = {s["uuid"]: s for s in data["sources"]}
-        assert len(lookup) == len(data["sources"])
+        assert len(lookup) == len(data["sources"]) == len({s["name"] for s in data["sources"]})
         expected = {"collection.template", "Prepare.html", "Prepare-Windows.ps1", "manual.pdf", "START-HERE.txt"}
         for src in lookup.values():
-            assert src["id"] in {"image_source", "scene", "window_capture"}
+            assert src["id"] in ALLOWED, src["id"]
+            if src["id"] == "browser_source":
+                assert src["settings"].get("url", "") == ""
             if src["id"] == "image_source":
-                assert set(src["settings"]) == {"file"}
                 asset = src["settings"]["file"]
                 assert re.fullmatch(r"__GALLERY_ASSETS__/[a-z0-9-]+\.(jpg|png)", asset)
                 expected.add(asset.replace("__GALLERY_ASSETS__", "assets"))
             if src["id"] == "scene":
                 items = src["settings"]["items"]
                 assert len({i["id"] for i in items}) == len(items)
-                for idx, item in enumerate(items):
-                    linked = lookup[item["source_uuid"]]
-                    assert linked["name"] == item["name"]
-                    assert item["visible"] == item["locked"] == (idx < 2)
-                    assert linked["id"] == ("image_source" if idx < 2 else "window_capture")
-                    if idx >= 2:
-                        assert linked["settings"] == {"window": ""}
-                        assert item["pos"]["x"] + item["bounds"]["x"] <= 1920
-                        assert item["pos"]["y"] + item["bounds"]["y"] <= 1080
-        assert expected == members
+                for i in items:
+                    assert lookup[i["source_uuid"]]["name"] == i["name"]
+        scenes = {s["name"]: s for s in data["sources"] if s["id"] == "scene"}
+        assert set(scenes) == set(order)
+        for _, name, _, _, _, slots, _ in pack["scenes"]:
+            items = scenes[name]["settings"]["items"]
+            for idx, it in enumerate(items):
+                linked = lookup[it["source_uuid"]]
+                assert it["visible"] == it["locked"] == (idx < 2), (name, it["name"])
+                assert linked["id"] == ("image_source" if idx < 2 else "window_capture")
+                if idx >= 2:
+                    assert it["pos"]["x"] + it["bounds"]["x"] <= 1920 and it["pos"]["y"] + it["bounds"]["y"] <= 1080
+            bound = [i["name"] for i in items[2:2 + len(slots)]]
+            if slug == "kardboard-code":
+                assert bound == [SLOT_BINDINGS[s] for s in slots], name
+                assert [i["name"] for i in items[2 + len(slots):]] == ["VTuberFeed", "PNGTuber+"]
+            else:
+                assert all(lookup[i["source_uuid"]]["settings"] == {"window": ""} for i in items[2:2 + len(slots)])
+        compared = check_legacy(data) if slug == "kardboard-code" else 0
+        assert expected == members, expected ^ members
         path = dest / "manual.pdf"
         assert z.read(prefix + "manual.pdf") == path.read_bytes()
         with fitz.open(path) as pdf:
-            assert len(pdf) == len(names) + 2
+            assert len(pdf) == len(order) + 2
             assert len(pdf.get_toc()) == len(pdf)
-            assert sorted(link["page"] for link in pdf[0].get_links()) == list(range(1, len(names) + 1))
+            assert sorted(link["page"] for link in pdf[0].get_links()) == list(range(1, len(order) + 1))
             for idx, page in enumerate(pdf):
-                if 0 < idx <= len(names):
-                    assert names[idx - 1] in page.get_text()
+                if 0 < idx <= len(order):
+                    assert order[idx - 1] in page.get_text(), order[idx - 1]
                     assert len(page.get_images()) == 1
                 if idx:
                     assert [link["page"] for link in page.get_links()] == [0]
                 for block in page.get_text("blocks"):
                     assert page.rect.contains(fitz.Rect(block[:4])), (slug, idx, block)
-        for key, *_ in pack["scenes"]:
-            assert f'{slug}/{key}.webp"' in html
-            with Image.open(dest / f"{key}.webp") as preview:
+        for webp in dest.glob("*.webp"):
+            assert f'{slug}/{webp.name}"' in html
+            with Image.open(webp) as preview:
                 assert preview.size == (1280, 720)
                 preview.verify()
+        assert len(list(dest.glob("*.webp"))) == len(order)
         for link in (f"{slug}.zip", f"{slug}/manual.pdf"):
             assert f'href="{link}"' in html
-    print(f"{slug}: {len(names)} scenes, package reachability, PDF and gallery verified")
+    extra = f", {compared} original scene items matched" if compared else ""
+    print(f"{slug}: {len(order)} scenes, package, PDF and gallery verified{extra}")
 
 
 if __name__ == "__main__":
