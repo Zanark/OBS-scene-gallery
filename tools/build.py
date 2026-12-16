@@ -87,28 +87,22 @@ def background(theme, size=(W, H)):
     return Image.blend(img, Image.merge("RGB", (noise, noise, noise)), theme["grain"]).convert("RGBA")
 
 
-def rounded_mask(size, radius):
-    mask = Image.new("L", size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), radius, fill=255)
-    return mask
-
-
-def glass(img, box, radius, theme, blur=42):
+def glass(img, box, theme, blur=42):
     """Frosted panel: blurred backdrop, light tint, top highlight, thin rim and soft shadow."""
     x0, y0, x1, y1 = box
     w, h = x1 - x0, y1 - y0
     pad = 44
     sx0, sy0, sx1, sy1 = max(0, x0 - pad), max(0, y0 - pad), min(img.width, x1 + pad), min(img.height, y1 + pad)
     shadow = Image.new("RGBA", (sx1 - sx0, sy1 - sy0), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle((x0 - sx0, y0 - sy0 + 12, x1 - sx0, y1 - sy0 + 12), radius, fill=theme["shadow"])
+    ImageDraw.Draw(shadow).rectangle((x0 - sx0, y0 - sy0 + 12, x1 - sx0 - 1, y1 - sy0 + 11), fill=theme["shadow"])
     img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(20)), (sx0, sy0))
     region = img.crop(box).filter(ImageFilter.GaussianBlur(blur))
     region = Image.alpha_composite(region, Image.new("RGBA", (w, h), theme["tint"]))
     shine = Image.linear_gradient("L").resize((w, h)).point(lambda v: int((255 - v) * theme["highlight"]))
     region = Image.alpha_composite(region, Image.merge("RGBA", (*[Image.new("L", (w, h), 255)] * 3, shine)))
-    img.paste(region, (x0, y0), rounded_mask((w, h), radius))
+    img.paste(region, (x0, y0))
     rim = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(rim).rounded_rectangle((0, 0, w - 1, h - 1), radius, outline=theme["rim"], width=2)
+    ImageDraw.Draw(rim).rectangle((0, 0, w - 1, h - 1), outline=theme["rim"], width=2)
     img.alpha_composite(rim, (x0, y0))
 
 
@@ -140,7 +134,7 @@ def render_plate(pack, bg, scene, number, total, rects, avatar_rect):
     img = bg.copy()
     title = name.removeprefix("Workshop ")
     if slots:
-        glass(img, (28, 24, 1892, 100), 22, T)
+        glass(img, (28, 24, 1892, 100), T)
         d = ImageDraw.Draw(img)
         d.text((58, 62), title, font=font(40, "segoeuib.ttf"), fill=T["text"], anchor="lm")
         px = 58 + d.textlength(title, font=font(40, "segoeuib.ttf")) + 24
@@ -151,14 +145,14 @@ def render_plate(pack, bg, scene, number, total, rects, avatar_rect):
             d.text((px + pw + 24, 62), hook, font=font(24), fill=T["muted"], anchor="lm")
         d.text((1862, 62), f'{pack["brand"]}   {number:02d} / {total:02d}', font=font(21, "segoeuib.ttf"), fill=T["muted"], anchor="rm")
         for label, rect in zip(slots, rects):
-            glass(img, box_of(rect), 26, T)
+            glass(img, box_of(rect), T)
             x, y, w, h = rect
             d = ImageDraw.Draw(img)
             d.text((x + w / 2, y + h / 2 - 18), label, font=font(40, "segoeuib.ttf"), fill=T["muted"], anchor="mm")
             d.text((x + w / 2, y + h / 2 + 30), "Window capture  /  choose a window in OBS", font=font(22), fill=T["muted"], anchor="mm")
         if len(slots) == 1:
             rail = (1532, 124, 1892, 576)
-            glass(img, rail, 26, T)
+            glass(img, rail, T)
             d = ImageDraw.Draw(img)
             d.text((1560, 160), phase, font=font(20, "segoeuib.ttf"), fill=T["accent"])
             y = 200
@@ -176,7 +170,7 @@ def render_plate(pack, bg, scene, number, total, rects, avatar_rect):
                     d.polygon([(cx, cy - 26), (cx + 26, cy), (cx, cy + 26), (cx - 26, cy)], outline=T["accent"], width=3)
                     d.polygon([(cx, cy - 10), (cx + 10, cy), (cx, cy + 10), (cx - 10, cy)], fill=T["accent"])
     else:
-        glass(img, (28, 28, 1096, 1052), 32, T)
+        glass(img, (28, 28, 1096, 1052), T)
         d = ImageDraw.Draw(img)
         d.text((88, 104), f'{pack["brand"]}   /   {phase}', font=font(28, "segoeuib.ttf"), fill=T["accent"])
         y = 300
@@ -189,7 +183,7 @@ def render_plate(pack, bg, scene, number, total, rects, avatar_rect):
         d.rounded_rectangle((88, y + 70, 300, y + 76), 3, fill=T["accent"])
         d.text((88, y + 104), pack["tagline"], font=font(30), fill=T["muted"])
         d.text((88, 992), f"{number:02d} / {total:02d}", font=font(24, "segoeuib.ttf"), fill=T["muted"], anchor="lm")
-    glass(img, box_of(avatar_rect), 22 if avatar_rect[2] < 300 else 30, T)
+    glass(img, box_of(avatar_rect), T)
     return img
 
 
@@ -202,16 +196,13 @@ def render_host(plate, pack, avatar_rect, mode):
     pic = Image.open(ROOT / "art" / ("avatar.png" if mode == "avatar" else f"{mode}.jpg")).convert("RGBA")
     if mode == "portrait":
         pic = ImageOps.fit(pic, (iw, ih), Image.Resampling.LANCZOS)
-        pic.putalpha(rounded_mask(pic.size, 20))
         card.alpha_composite(pic, (inset, inset))
     else:
         pic.thumbnail((iw, ih), Image.Resampling.LANCZOS)
         if mode == "poses":
-            pic.putalpha(rounded_mask(pic.size, 20))
             card.alpha_composite(pic, ((w - pic.width) // 2, (h - pic.height) // 2))
         else:
             card.alpha_composite(pic, ((w - pic.width) // 2, h - inset - pic.height))
-    card.putalpha(rounded_mask(card.size, 22 if w < 300 else 30))
     return card
 
 
@@ -419,7 +410,7 @@ def build_pack(out, slug, pack, scratch):
         snapshot, by_name, crops = load_legacy()
         top_level.update(copy.deepcopy(snapshot["collection"]))
         stand_in = background(pack["theme"], (1672, 941))
-        glass(stand_in, (60, 300, 1100, 640), 32, pack["theme"])
+        glass(stand_in, (60, 300, 1100, 640), pack["theme"])
         draw = ImageDraw.Draw(stand_in)
         draw.text((110, 420), "Starting soon", font=font(110, "georgiab.ttf"), fill=pack["theme"]["text"], anchor="lm")
         draw.text((116, 540), pack["tagline"], font=font(36), fill=pack["theme"]["muted"], anchor="lm")

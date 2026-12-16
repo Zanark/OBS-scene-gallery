@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import io
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -13,7 +14,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from catalog import PACKS, SLOT_BINDINGS
+from catalog import PACKS, SLOT_BINDINGS, geometry
 sys.path.insert(0, str(ROOT / "tools"))
 from import_legacy import DEFAULT as LEGACY_ORIGIN, STREAM_SUFFIX, VIDEO_SCALE
 
@@ -99,11 +100,16 @@ def verify(out, slug, pack, html):
                     assert lookup[i["source_uuid"]]["name"] == i["name"]
         scenes = {s["name"]: s for s in data["sources"] if s["id"] == "scene"}
         assert set(scenes) == set(order)
-        for _, name, _, _, _, slots, _ in pack["scenes"]:
+        for key, name, _, _, _, slots, _ in pack["scenes"]:
             items = scenes[name]["settings"]["items"]
             n = len(slots)
             kinds = [lookup[i["source_uuid"]]["id"] for i in items]
             assert kinds[0] == kinds[n + 1] == "image_source", name
+            host_asset = lookup[items[n + 1]["source_uuid"]]["settings"]["file"]
+            _, avatar_rect = geometry(slug, key, slots)
+            with Image.open(io.BytesIO(z.read(prefix + host_asset.replace("__GALLERY_ASSETS__", "assets")))) as host:
+                assert host.size == avatar_rect[2:], name
+                assert host.convert("RGBA").getchannel("A").getextrema() == (255, 255), name
             assert all(k == "window_capture" for k in kinds[1:n + 1] + kinds[n + 2:]), name
             for idx, it in enumerate(items):
                 shown = idx in (0, n + 1)
