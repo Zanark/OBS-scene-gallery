@@ -17,7 +17,8 @@ $filename = if ($collection.name.StartsWith('Certz Desk')) {'certz-desk.json'} e
 $output = Join-Path $PSScriptRoot $filename
 $body = ($collection | ConvertTo-Json -Depth 40) + "`n"
 if (Test-Path -LiteralPath $output) {
-    if ([IO.File]::ReadAllText($output) -ne $body) {
+    $previous = [IO.File]::ReadAllText($output) | ConvertFrom-Json
+    if (($previous | ConvertTo-Json -Depth 40) -cne $body.TrimEnd("`n")) {
         throw "Will not overwrite $output. Move it out of the way or use Prepare.html."
     }
 } else {

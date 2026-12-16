@@ -1,9 +1,9 @@
-Status: Active
+Status: Done
 Milestone: Edition 01
 Dependencies: None
 Purpose: Give streamers two visually distinct collections with safe defaults.
 Tasks: Author Certz Desk and KardboardCode scenes; package their art; prepare local asset paths; document native capture boundaries.
 Acceptance criteria: Every scene has visible offline art and a usable source graph; packages leave machine-specific captures disabled and never include private profile settings.
-Completion evidence: The catalogue, generated ZIPs, illustrated manuals and validation records.
-Completion log: 2026-12-16 — Built both scene sets from separately reviewed inputs.
+Completion evidence: Both ZIPs and manuals passed package checks. A clean OBS 32.2.2 engine loaded 16 scenes and 61 scene items, with 32 visible image sources and all window inputs hidden.
+Completion log: 2026-12-16 — Built, prepared and loaded both scene sets. This does not qualify an owner's live captures or audio devices.
 Issue: https://github.com/Zanark/OBS-scene-gallery/issues/1

@@ -1,9 +1,9 @@
-Status: Active
+Status: Done
 Milestone: Edition 01
 Dependencies: 01_COLLECTIONS, 02_DELIVERY
 Purpose: Distinguish authored work, candidate checks and actual publication.
 Tasks: Record architecture, packaging and review outcomes; retain the narrative journal separately.
 Acceptance criteria: Source paths and evidence explain results and explicitly mark unqualified behavior.
-Completion evidence: Handbook, delivery checks and private journal edition.
-Completion log: 2026-12-16 — Recorded portable bindings, source isolation and the generated preview model.
+Completion evidence: The public edition handbook documents the portable binding, source isolation and generated preview model. The separate private story journal was rendered and reviewed as a PDF with a clickable timeline.
+Completion log: 2026-12-16 — Recorded authorship, packaging and qualification boundaries without including private session inputs in the published site.
 Issue: https://github.com/Zanark/OBS-scene-gallery/issues/3

@@ -20,3 +20,5 @@ flowchart TD
 ## Rebuild
 
 On Windows, use a dedicated Python environment, install `requirements.txt`, and run `python tools\build.py` with the checked-in `art` inputs. Use `--out` for an isolated candidate. Compare the candidate against the current gallery, check every download/preview and inspect both manuals before promoting the revised `docs` folder. Use `python tools\verify.py` for package, site and PDF checks (the PDF check also needs PyMuPDF in the local QA environment).
+
+For a native check, extract both ZIPs under a disposable directory and pass that directory to `python tools\verify_obs.py`. Use `OBS_ROOT` to select an isolated, internally matched Windows OBS installation. The edition passed on OBS 32.2.2: 16 scene graphs and 61 item positions and visibility states loaded without streaming or loading the owner's OBS profile. This is a library-level check, not a GUI import or a capture-device rehearsal.
