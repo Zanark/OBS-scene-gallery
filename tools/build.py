@@ -20,7 +20,7 @@ from reportlab.pdfgen import canvas
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from catalog import LEGACY_NOTES, PACKS, SLOT_BINDINGS, geometry
+from catalog import GAME_CAPTURE_NAME, GAME_CAPTURE_SETTINGS, LEGACY_NOTES, PACKS, SLOT_BINDINGS, geometry
 
 ASSET_PREFIX = "__GALLERY_ASSETS__/"
 W, H = 1920, 1080
@@ -204,6 +204,18 @@ def render_host(plate, pack, avatar_rect, mode):
         else:
             card.alpha_composite(pic, ((w - pic.width) // 2, h - inset - pic.height))
     return card
+
+
+def render_gameplay(bg, pack, scene, avatar_rect):
+    img = bg.copy()
+    theme = pack["theme"]
+    draw = ImageDraw.Draw(img)
+    draw.text((W // 2, 426), pack["brand"], font=font(24, "segoeuib.ttf"), fill=theme["accent"], anchor="mm")
+    draw.text((W // 2, 520), scene[1], font=font(84, "georgiab.ttf"), fill=theme["text"], anchor="mm")
+    draw.text((W // 2, 620), "Select your game in OBS and turn on Game Capture.", font=font(30), fill=theme["muted"], anchor="mm")
+    if avatar_rect is not None:
+        glass(img, box_of(avatar_rect), theme)
+    return img
 
 
 def natural_size(src, stream_layout, assets):
@@ -403,8 +415,15 @@ def build_pack(out, slug, pack, scratch):
     sources, order, entries = [], [], []
     top_level = {"transitions": [], "quick_transitions": [], "current_transition": "Fade", "transition_duration": 300}
     legacy = slug == "kardboard-code"
+    gaming = slug == "gaming"
     total = len(pack["scenes"])
     bg = background(pack["theme"])
+
+    if gaming:
+        top_level["current_transition"] = "Cut"
+        game = source(slug, GAME_CAPTURE_NAME, "game_capture", GAME_CAPTURE_SETTINGS)
+        game_host = source(slug, "KC VTuber feed (optional)", "window_capture", {"window": VTUBER_WINDOW})
+        sources.extend((game, game_host))
 
     if legacy:
         snapshot, by_name, crops = load_legacy()
@@ -437,31 +456,38 @@ def build_pack(out, slug, pack, scratch):
     for n, scene in enumerate(pack["scenes"], 1):
         key, name, phase, hook, how, slots, mode = scene
         rects, avatar_rect = geometry(slug, key, slots)
-        plate_image = render_plate(pack, bg, scene, n, len(pack["scenes"]), rects, avatar_rect)
+        gameplay = gaming and bool(slots)
+        if gameplay:
+            plate_image = render_gameplay(bg, pack, scene, avatar_rect)
+        else:
+            plate_image = render_plate(pack, bg, scene, n, len(pack["scenes"]), rects, avatar_rect)
         plate = assets / f"{key}-stage.jpg"
         plate_image.convert("RGB").save(plate, quality=92, optimize=True)
-        card = render_host(plate_image, pack, avatar_rect, mode)
-        host_file = assets / f"{key}-host.png"
-        card.save(host_file, optimize=True)
         preview_image = plate_image.copy()
-        preview_image.alpha_composite(card, avatar_rect[:2])
-        preview = dest / f"{key}.webp"
-        preview_image.convert("RGB").resize((1280, 720), Image.Resampling.LANCZOS).save(preview, quality=90, method=6)
         stage = source(slug, f"{name} / Stage plate", "image_source", {"file": ASSET_PREFIX + plate.name})
-        host = source(slug, f"{name} / Host art", "image_source", {"file": ASSET_PREFIX + host_file.name})
         items = [item(stage, 1)]
-        host_item = item(host, 0)
-        host_item["pos"] = {"x": avatar_rect[0], "y": avatar_rect[1]}
-        sources.extend((stage, host))
-        host_kind = "a static transparent seated avatar" if mode == "avatar" else "a static character portrait" if mode == "portrait" else "a static lineup of character poses"
+        sources.append(stage)
+        if avatar_rect is not None:
+            card = render_host(plate_image, pack, avatar_rect, mode)
+            host_file = assets / f"{key}-host.png"
+            card.save(host_file, optimize=True)
+            preview_image.alpha_composite(card, avatar_rect[:2])
+            host = source(slug, f"{name} / Host art", "image_source", {"file": ASSET_PREFIX + host_file.name})
+            sources.append(host)
         elements = [
             "Stage plate (shown, locked): gradient background, title strip, frosted panels and placeholder labels in one image. Unlock only to move or replace it."
             + {"route-map": " The four route markers are a pacing guide, not live progress.",
                "badge-vault": " The gold diamonds are decorative, not earned badges."}.get(key, ""),
         ]
-        host_line = f"Host art (shown, locked, above the captures): {host_kind} on its own frosted card. Change Image properties to replace it; hide it when using a live avatar."
+        if gameplay:
+            elements[0] = "Stage plate (shown, locked): the fallback artwork beneath the game. A 16:9 capture covers the whole plate."
+        elif gaming:
+            elements[0] = "Stage plate (shown, locked): the holding message on a square frosted panel over a gradient. Unlock only to move or replace it."
         for label, rect in zip(slots, rects):
-            if legacy:
+            if gameplay:
+                items.append(item(game, len(items) + 1, rect, visible=False, locked=False))
+                elements.append(f"{GAME_CAPTURE_NAME} (hidden): start the game, pick its window in Properties, and turn on the eye. Both gameplay scenes share this target, but each has its own visibility.")
+            elif legacy:
                 bound = by_name[SLOT_BINDINGS[label]]
                 items.append(item(bound, len(items) + 1, inset_rect(rect, 10), visible=False, locked=False, crop=crops[bound["name"]]))
                 elements.append(f"{bound['name']} (hidden): your existing {label.lower()} capture, reused from your collection with its original crop and fitted inside the frame. Turn on the eye to show it.")
@@ -470,20 +496,32 @@ def build_pack(out, slug, pack, scratch):
                 items.append(item(capture, len(items) + 1, inset_rect(rect, 10), visible=False, locked=False))
                 sources.append(capture)
                 elements.append(f"{capture['name']} (hidden): open Properties, select a safe window for the {label.lower()} and turn on the eye. It fits inside its frame without stretching.")
-        host_item["id"] = len(items) + 1
-        items.append(host_item)
-        elements.append(host_line)
+        if avatar_rect is not None:
+            host_item = item(host, len(items) + 1)
+            host_item["pos"] = {"x": avatar_rect[0], "y": avatar_rect[1]}
+            items.append(host_item)
+            host_kind = "a static transparent seated avatar" if mode == "avatar" else "a static character portrait" if mode == "portrait" else "a static lineup of character poses"
+            if gaming:
+                host_use = "Unlock and move it if it covers the HUD, or hide it when using the live feed." if gameplay else "This is static artwork, not a live feed."
+                elements.append(f"Host art (shown, locked): {host_kind} on a square frosted card. {host_use}")
+            else:
+                elements.append(f"Host art (shown, locked, above the captures): {host_kind} on its own frosted card. Change Image properties to replace it; hide it when using a live avatar.")
         if legacy:
             for live in ("VTuberFeed", "PNGTuber+"):
                 bound = by_name[live]
                 items.append(item(bound, len(items) + 1, inset_rect(avatar_rect, 8), visible=False, locked=False, crop=crops[live]))
             elements.append("VTuberFeed / PNGTuber+ (hidden): your KC camera VTuber window, or PNGTuber+ with its original chroma key. Show one and hide Host art.")
-        else:
+        elif not gaming:
             live = source(slug, "KC VTuber feed (optional)", "window_capture", {"window": VTUBER_WINDOW})
             if n == 1:
                 sources.append(live)
             items.append(item(live, len(items) + 1, inset_rect(avatar_rect, 8), visible=False, locked=False, crop=(0, 0, 168, 105)))
             elements.append("KC VTuber feed (hidden): pre-bound to the KardboardCode Camera Preview window. Show it and hide Host art; on other setups pick your own avatar window.")
+        elif gameplay and avatar_rect is not None:
+            items.append(item(game_host, len(items) + 1, inset_rect(avatar_rect, 8), visible=False, locked=False, crop=(0, 0, 168, 105)))
+            elements.append("KC VTuber feed (hidden): optional Window Capture for the KardboardCode Camera Preview. To use it, show this source and hide Host art. Pick your own avatar window if needed.")
+        preview = dest / f"{key}.webp"
+        preview_image.convert("RGB").resize((1280, 720), Image.Resampling.LANCZOS).save(preview, quality=90, method=6)
         src = source(slug, name, "scene", {"custom_size": False, "id_counter": len(items), "items": items})
         sources.append(src)
         order.append({"name": name})
@@ -509,7 +547,7 @@ def build_pack(out, slug, pack, scratch):
             z.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
 
         add("Prepare.html", prepare)
-        add("Prepare-Windows.ps1", (ROOT / "web" / "Prepare-Windows.ps1").read_bytes())
+        add("Prepare-Windows.ps1", (ROOT / "web" / "Prepare-Windows.ps1").read_bytes().replace(b"__PACK_SLUG__", slug.encode("ascii")))
         add("collection.template", template)
         add("manual.pdf", (dest / "manual.pdf").read_bytes())
         add("START-HERE.txt", (ROOT / "web" / "START-HERE.txt").read_bytes())

@@ -8,8 +8,10 @@ OBS SCENE GALLERY / WINDOWS OBS 1080P
 3. In OBS, use Scene Collection > Import, select that JSON and switch to the new
    collection. Set your own profile's Base (Canvas) Resolution to 1920 x 1080.
 4. Open manual.pdf for the visual scene index and instructions.
-5. To share a window, double-click its hidden source, choose a safe window and
-   turn on the source eye. Audio, platform account and streaming settings are yours.
+5. To share a game or window, open the relevant hidden capture's Properties,
+   select the game or window, then turn on the source eye. Game Night uses one
+   shared Game Capture target; turn on its eye in each gameplay scene you use.
+   Audio, platform account and streaming settings are yours.
 
 Do not import collection.template directly. Do not move the assets after
 preparing; if you do, prepare again or use OBS Check for Missing Files to
@@ -17,6 +19,7 @@ preserve your existing scene edits. There are no bundled stream keys or
 profiles. KardboardCode keeps its original window bindings and its music-widget
 sources with blank URLs: paste your own widget URL into each browser source.
 
-The default looks are artwork and static KC art, not a live avatar rig.
-Each scene includes an optional hidden live-avatar capture. The Window Capture
-sources target Windows OBS; substitute platform-native sources on Mac/Linux.
+The default looks are artwork, not a live avatar rig. Where available, the
+optional live-avatar capture must be configured and shown separately.
+Game Capture and Window Capture target Windows OBS. On Mac/Linux, substitute
+platform-native sources.

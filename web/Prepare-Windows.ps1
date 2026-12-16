@@ -13,8 +13,7 @@ foreach ($source in $collection.sources) {
         $source.settings.file = $asset
     }
 }
-$filename = if ($collection.name.StartsWith('Certz Desk')) {'certz-desk.json'} else {'kardboard-code.json'}
-$output = Join-Path $PSScriptRoot $filename
+$output = Join-Path $PSScriptRoot '__PACK_SLUG__.json'
 $body = ($collection | ConvertTo-Json -Depth 40) + "`n"
 if (Test-Path -LiteralPath $output) {
     $previous = [IO.File]::ReadAllText($output) | ConvertFrom-Json

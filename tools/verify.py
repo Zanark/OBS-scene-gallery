@@ -14,7 +14,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from catalog import PACKS, SLOT_BINDINGS, geometry
+from catalog import GAME_CAPTURE_NAME, PACKS, SLOT_BINDINGS, geometry
 sys.path.insert(0, str(ROOT / "tools"))
 from import_legacy import DEFAULT as LEGACY_ORIGIN, STREAM_SUFFIX, VIDEO_SCALE
 
@@ -62,6 +62,45 @@ def check_legacy(data):
     return compared
 
 
+def check_host(z, prefix, src, rect):
+    asset = src["settings"]["file"].replace("__GALLERY_ASSETS__", "assets")
+    with Image.open(io.BytesIO(z.read(prefix + asset))) as host:
+        assert host.size == rect[2:], src["name"]
+        assert host.convert("RGBA").getchannel("A").getextrema() == (255, 255), src["name"]
+
+
+def check_gaming(z, prefix, data, lookup, scenes):
+    assert data["current_program_scene"] == "Starting Soon"
+    assert data["current_transition"] == "Cut"
+    assert "DesktopAudioDevice1" not in data and "AuxAudioDevice1" not in data
+    game, = (src for src in lookup.values() if src["id"] == "game_capture")
+    assert game["name"] == GAME_CAPTURE_NAME
+    assert game["settings"] == {
+        "capture_mode": "window", "window": "", "priority": 1,
+        "capture_cursor": False, "capture_overlays": False, "capture_audio": False,
+    }
+    layouts = {
+        "Gameplay Clean": ["image_source", "game_capture"],
+        "Gameplay + KC": ["image_source", "game_capture", "image_source", "window_capture"],
+    }
+    for key, name, _, _, _, slots, _ in PACKS["gaming"]["scenes"]:
+        items = scenes[name]["settings"]["items"]
+        kinds = [lookup[it["source_uuid"]]["id"] for it in items]
+        assert kinds == layouts.get(name, ["image_source", "image_source"]), name
+        assert [it["visible"] for it in items] == [kind == "image_source" for kind in kinds], name
+        assert all(it["locked"] == it["visible"] for it in items), name
+        if name in layouts:
+            capture = items[1]
+            assert capture["source_uuid"] == game["uuid"], name
+            assert capture["pos"] == {"x": 0, "y": 0}, name
+            assert capture["bounds"] == {"x": 1920, "y": 1080} and capture["bounds_type"] == 2, name
+            assert not any(capture[f"crop_{side}"] for side in ("left", "top", "right", "bottom")), name
+        if len(items) > 2 or name not in layouts:
+            host = items[2] if name in layouts else items[1]
+            _, avatar_rect = geometry("gaming", key, slots)
+            check_host(z, prefix, lookup[host["source_uuid"]], avatar_rect)
+
+
 def verify(out, slug, pack, html):
     dest = out / slug
     archive = out / f"{slug}.zip"
@@ -73,6 +112,8 @@ def verify(out, slug, pack, html):
         assert all(m.startswith(prefix) and ".." not in PurePosixPath(m).parts for m in z.namelist())
         raw = z.read(prefix + "collection.template")
         prepare = z.read(prefix + "Prepare.html").decode()
+        assert f'link.download = "{slug}.json";' in prepare
+        assert f"Join-Path $PSScriptRoot '{slug}.json'" in z.read(prefix + "Prepare-Windows.ps1").decode()
         assert json.loads(prepare.split('type="application/json">')[1].split("</script>")[0]) == json.loads(raw)
         text = raw.decode()
         assert not re.search(r"[A-Za-z]:[\\/]+Users|6klabs|https?://", text), "private path or URL leaked"
@@ -86,7 +127,7 @@ def verify(out, slug, pack, html):
         assert len(lookup) == len(data["sources"]) == len({s["name"] for s in data["sources"]})
         expected = {"collection.template", "Prepare.html", "Prepare-Windows.ps1", "manual.pdf", "START-HERE.txt"}
         for src in lookup.values():
-            assert src["id"] in ALLOWED, src["id"]
+            assert src["id"] in ALLOWED or (slug == "gaming" and src["id"] == "game_capture"), src["id"]
             if src["id"] == "browser_source":
                 assert src["settings"].get("url", "") == ""
             if src["id"] == "image_source":
@@ -100,16 +141,15 @@ def verify(out, slug, pack, html):
                     assert lookup[i["source_uuid"]]["name"] == i["name"]
         scenes = {s["name"]: s for s in data["sources"] if s["id"] == "scene"}
         assert set(scenes) == set(order)
-        for key, name, _, _, _, slots, _ in pack["scenes"]:
+        if slug == "gaming":
+            check_gaming(z, prefix, data, lookup, scenes)
+        for key, name, _, _, _, slots, _ in ([] if slug == "gaming" else pack["scenes"]):
             items = scenes[name]["settings"]["items"]
             n = len(slots)
             kinds = [lookup[i["source_uuid"]]["id"] for i in items]
             assert kinds[0] == kinds[n + 1] == "image_source", name
-            host_asset = lookup[items[n + 1]["source_uuid"]]["settings"]["file"]
             _, avatar_rect = geometry(slug, key, slots)
-            with Image.open(io.BytesIO(z.read(prefix + host_asset.replace("__GALLERY_ASSETS__", "assets")))) as host:
-                assert host.size == avatar_rect[2:], name
-                assert host.convert("RGBA").getchannel("A").getextrema() == (255, 255), name
+            check_host(z, prefix, lookup[items[n + 1]["source_uuid"]], avatar_rect)
             assert all(k == "window_capture" for k in kinds[1:n + 1] + kinds[n + 2:]), name
             for idx, it in enumerate(items):
                 shown = idx in (0, n + 1)

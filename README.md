@@ -1,11 +1,16 @@
 # OBS Scene Gallery
 
-Two downloadable 1080p OBS scene collections. [Browse every scene on the gallery](https://zanark.github.io/OBS-scene-gallery/).
+Three downloadable 1080p OBS scene collections. [Browse every scene on the gallery](https://zanark.github.io/OBS-scene-gallery/).
 
 | Collection | Download | Manual |
 |---|---|---|
 | **Certz Desk: Badge Expedition** — a starting camp, route map, study and lab layouts, practice, badge reveal, break and wrap | [ZIP](docs/certz-desk.zip) | [Illustrated PDF](docs/certz-desk/manual.pdf) |
 | **KardboardCode: Workshop Edition** — your existing `KardboardCode_Video` and `KardboardCode_Stream` collections imported intact (11 scene layouts with their original sources, crops, filters and window bindings), plus 8 new Workshop scenes wired to those same LeetCode, Paint, Obsidian, VTuberFeed and PNGTuber+ sources | [ZIP](docs/kardboard-code.zip) | [Illustrated PDF](docs/kardboard-code/manual.pdf) |
+| **KardboardCode: Game Night** — full-screen Windows Game Capture with or without a corner host, plus starting, lobby, break, technical pause and ending cards | [ZIP](docs/gaming.zip) | [Illustrated PDF](docs/gaming/manual.pdf) |
+
+![Game Night Gameplay + KC, with an unbound full-screen capture and a compact lower-left host card](docs/gaming/gameplay-kc.webp)
+
+*Game Night starts with fallback artwork. Once enabled, a 16:9 Game Capture fills the canvas under the host; Gameplay Clean has no host at all.*
 
 ![Certz Desk Base Camp, with expedition title and standalone host art](docs/certz-desk/base-camp.webp)
 
@@ -19,7 +24,9 @@ Two downloadable 1080p OBS scene collections. [Browse every scene on the gallery
 
 *An imported layout preview: positions, crops and visibility come from your collection; the window contents are labelled stand-ins.*
 
-Extract the ZIP, use `Prepare.html` or `Prepare-Windows.ps1` to generate the import JSON, and import that JSON via **Scene Collection → Import**. Set a 1920 × 1080 base canvas. Your original collection files are read, never modified. The Video collection's 2560 × 1440 layouts are scaled by 0.75 to 1080p. Before publishing, the importer blanks the private Spotify/Amuse widget URLs and replaces one absolute image path. On the creator's machine, `python tools\prepare_local.py` restores both into the locally prepared JSON. Neither pack includes a profile or stream key.
+Extract the ZIP, use `Prepare.html` or `Prepare-Windows.ps1` to generate the import JSON, and import that JSON via **Scene Collection → Import**. Set a 1920 × 1080 base canvas. For **Game Night**, launch your game, select it in **Gameplay Clean → Game Capture → Properties**, and turn on the source eye. The choice carries over to **Gameplay + KC**; enable that scene's eye separately.
+
+The original KardboardCode collection files are read, never modified. The Video collection's 2560 × 1440 layouts are scaled by 0.75 to 1080p. Before publishing, the importer blanks the private Spotify/Amuse widget URLs and replaces one absolute image path. On the creator's machine, `python tools\prepare_local.py` restores both into the locally prepared JSON. No pack includes a profile or stream key.
 
 To refresh the imported base after editing your OBS collection, run `python tools\import_legacy.py` and rebuild.
 

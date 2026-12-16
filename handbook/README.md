@@ -2,9 +2,9 @@
 
 Edition 01 · Windows OBS scene packs · evidence cutoff: December 16, 2026.
 
-**New streamer?** Start with the [Certz Desk PDF](../docs/certz-desk/manual.pdf) or [KardboardCode PDF](../docs/kardboard-code/manual.pdf). They are the illustrated operating edition: start-to-finish setup, clickable scene index, a guide to each element, and recovery examples. [The gallery](../docs/index.html) is the responsive, offline-readable scene catalogue when opened locally with its assets.
+**New streamer?** Start with the [Certz Desk PDF](../docs/certz-desk/manual.pdf), [KardboardCode Workshop PDF](../docs/kardboard-code/manual.pdf), or [Game Night PDF](../docs/gaming/manual.pdf). They are the illustrated operating edition: start-to-finish setup, clickable scene index, a guide to each element, and recovery examples. [The gallery](../docs/index.html) is the responsive, offline-readable scene catalogue when opened locally with its assets.
 
-**Maintaining the collection?** Read [01: Scene stack](01-scene-stack/README.md), [02: Packaging and publication](02-build-and-release/README.md) and [03: Building on an existing collection](03-building-on-a-collection/README.md). Together they explain how an authored stage becomes something OBS can safely load, how the creator's own KardboardCode collection is carried into the pack intact, and where the streamer's configuration begins.
+**Maintaining the collection?** Read [01: Scene stack](01-scene-stack/README.md), [02: Packaging and publication](02-build-and-release/README.md), [03: Building on an existing collection](03-building-on-a-collection/README.md), and [04: Sharing a game across layouts](04-game-capture/README.md). They explain how an authored stage becomes something OBS can load, what the pack preserves, and where the streamer's configuration begins.
 
 | Evidence ID | Source and scope |
 |---|---|
@@ -13,3 +13,5 @@ Edition 01 · Windows OBS scene packs · evidence cutoff: December 16, 2026.
 | G3 | [`web/Prepare-Windows.ps1`](../web/Prepare-Windows.ps1) and [`web/prepare.html`](../web/prepare.html): local rebinding, without writing into OBS settings. |
 | G4 | [`ARTWORK.md`](../ARTWORK.md): included media scope; not proof of first-stream or third-party rights. |
 | G5 | [OBS Scene Collections](https://obsproject.com/kb/scene-collections): scene collections are separate from profiles; capture/audio setup still belongs to the operator. |
+| G6 | [OBS Game Capture](https://obsproject.com/kb/game-capture-source) and [OBS 32.2.2 `game-capture.c`](https://github.com/obsproject/obs-studio/blob/32.2.2/plugins/win-capture/game-capture.c): Windows support, specific-window mode and serialized settings. |
+| G7 | [`tools/verify.py`](../tools/verify.py) and [`tools/verify_obs.py`](../tools/verify_obs.py): packaged source graph and native load checks; no qualification of a particular game, microphone, or live broadcast. |
