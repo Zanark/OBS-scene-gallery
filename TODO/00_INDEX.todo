@@ -1,8 +1,8 @@
-Status: Active
+Status: Done
 Milestone: Edition 01
 Dependencies: None
 Purpose: Index the work needed for a free-to-use OBS scene gallery.
 Tasks: Track 01_COLLECTIONS, 02_DELIVERY and 03_DEVELOPMENT_LEDGER.
 Acceptance criteria: Keep each workstream and its evidence independently readable.
-Completion evidence: Numbered workstreams in this directory.
-Completion log: 2026-12-16 — Initialized the edition index.
+Completion evidence: Three completed numbered workstreams, with linked GitHub issues and a dedicated Project: https://github.com/users/Zanark/projects/23.
+Completion log: 2026-12-16 — Published Edition 01 and verified the public asset manifest.
