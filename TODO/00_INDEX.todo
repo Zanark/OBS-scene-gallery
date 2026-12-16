@@ -4,5 +4,5 @@ Dependencies: None
 Purpose: Index the work needed for a free-to-use OBS scene gallery.
 Tasks: Track 01_COLLECTIONS, 02_DELIVERY, 03_DEVELOPMENT_LEDGER, 04_LEGACY_IMPORT and 05_GAMING.
 Acceptance criteria: Keep each workstream and its evidence independently readable.
-Completion evidence: Four completed numbered workstreams, with linked GitHub issues and a dedicated Project: https://github.com/users/Zanark/projects/23.
-Completion log: 2026-12-16 — Published Edition 01 and verified the public asset manifest.
+Completion evidence: Five completed numbered workstreams, with linked GitHub issues and a dedicated Project: https://github.com/users/Zanark/projects/23.
+Completion log: 2026-12-16 — Published Edition 01 and verified the public asset manifest; added and published Game Night.

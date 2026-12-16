@@ -1,9 +1,9 @@
-Status: In Progress
+Status: Done
 Milestone: Game Night
 Dependencies: 01_COLLECTIONS, 02_DELIVERY
 Purpose: Add a dedicated Windows OBS collection for video-game streams without changing the existing scene layouts.
 Tasks: Build full-screen gameplay variants with a shared Game Capture target, plus capture-free holding screens. Provide illustrated setup instructions, a downloadable scene pack and live gallery previews.
 Acceptance criteria: Select one game target for both gameplay scenes. Gameplay Clean has no overlays; Gameplay + KC offers the compact host. Holding scenes contain no live video captures. Verify preparation, package, scene graph, PDF and deployed asset links; live gameplay/audio still require rehearsal.
-Completion evidence: Pending final native and public qualification.
-Completion log: 2026-12-16 — Built seven scenes using Windows OBS Game Capture; two gameplay layouts share a target and five holding scenes omit live capture.
+Completion evidence: OBS 32.2.2 loaded seven scenes and 16 items in an isolated process, including both 1920 x 1080 capture bounds. Verified the nine-page manual and exact public index and 40 asset links at abc8cae. Existing scene templates stayed byte-identical.
+Completion log: 2026-12-16 — Published seven scenes using Windows OBS Game Capture; two gameplay layouts share a target and five holding scenes omit live capture. A chosen game, audio and live avatar still require a local rehearsal.
 Issue: https://github.com/Zanark/OBS-scene-gallery/issues/5
