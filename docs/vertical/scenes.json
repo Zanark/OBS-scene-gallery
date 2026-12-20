@@ -1,0 +1,67 @@
+{
+  "certz-desk": [
+    "Base Camp",
+    "Route Map",
+    "Study Desk",
+    "Lab Arena",
+    "Practice Round",
+    "Badge Vault",
+    "Campfire",
+    "Field Notes"
+  ],
+  "kardboard-code": [
+    "Stream Starting Soon",
+    "Intro",
+    "LC-Daily",
+    "CodeSpace",
+    "WhiteBoard",
+    "brb",
+    "Browser",
+    "Obsidian",
+    "Intro · Stream layout",
+    "LC-Daily · Stream layout",
+    "CodeSpace · Stream layout",
+    "Workshop Intro",
+    "Workshop LC-Daily",
+    "Workshop CodeSpace",
+    "Workshop Whiteboard",
+    "Workshop Notes",
+    "Workshop Focus Desk",
+    "Workshop Coffee Break",
+    "Workshop Closing Time"
+  ],
+  "gaming": [
+    "Starting Soon",
+    "Gameplay Clean",
+    "Gameplay + Facecam",
+    "Gameplay + Chat",
+    "In the Lobby",
+    "Be Right Back",
+    "Technical Pause",
+    "GG / Stream End"
+  ],
+  "arc": [
+    "SCN_01_STARTING",
+    "SCN_02_MAIN",
+    "SCN_03_CHAT",
+    "SCN_04_BOSS",
+    "SCN_05_COURTROOM",
+    "SCN_06_SIDEQUEST",
+    "SCN_07_VICTORY",
+    "SCN_08_GAMEOVER",
+    "SCN_09_BRB",
+    "SCN_10_ENDING"
+  ],
+  "arc-workshop": [
+    "SCN_01_STARTING",
+    "SCN_02_MAIN",
+    "SCN_03_CHAT",
+    "SCN_04_BOSS",
+    "SCN_05_COURTROOM",
+    "SCN_06_SIDEQUEST",
+    "SCN_07_VICTORY",
+    "SCN_08_GAMEOVER",
+    "SCN_09_BRB",
+    "SCN_10_ENDING"
+  ]
+}

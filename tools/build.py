@@ -863,7 +863,7 @@ def build_gallery(out):
             groups.append(group_title + f'<div class="grid">{"".join(cards)}</div>')
         swatches = "".join(f'<span style="--swatch:{e(color)}">{e(color)}</span>' for color in pack["colors"])
         page = (collection_template.replace("__PACK__", e(pack["name"]))
-                .replace("__SUMMARY__", e(pack["summary"]))
+                .replace("__SUMMARY__", e(pack["summary"])).replace("__SLUG__", slug)
                 .replace("__TAGLINE__", e(pack["tagline"]))
                 .replace("__PACK_STYLE__", e(collection_style)).replace("__META__", meta)
                 .replace("__CSS__", "../" + asset_url(out / "gallery.css"))

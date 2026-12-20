@@ -1,0 +1,9 @@
+Status: Done
+Milestone: Portrait preview showcase
+Dependencies: 10_COLLECTION_PAGES
+Purpose: Let visitors browse all five 9:16 collections on the existing gallery.
+Tasks: Add a vertical entry point, dedicated collection pages, and fictional YouTube and Twitch stills.
+Acceptance criteria: All 55 scenes have both examples. Only flat previews and web metadata are deployed; no production files or horizontal pack changes.
+Completion evidence: The site output contains 55 scene cards and 110 normalized WebP previews with versioned assets and links back to the existing gallery.
+Completion log: 2026-12-20 — Generated a preview-only vertical catalogue from the reviewed local renders.
+Issue: https://github.com/Zanark/OBS-scene-gallery/issues/11

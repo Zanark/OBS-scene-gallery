@@ -2,7 +2,7 @@ Status: Done
 Milestone: Edition 01
 Dependencies: None
 Purpose: Index the work needed for a free-to-use OBS scene gallery.
-Tasks: Track 01_COLLECTIONS, 02_DELIVERY, 03_DEVELOPMENT_LEDGER, 04_LEGACY_IMPORT, 05_GAMING, 06_CATEGORIES_CHAT, 07_STREAM_CHAT, 08_SCENE_VISUALS, 09_PLATFORM_EXAMPLES and 10_COLLECTION_PAGES.
+Tasks: Track 01_COLLECTIONS, 02_DELIVERY, 03_DEVELOPMENT_LEDGER, 04_LEGACY_IMPORT, 05_GAMING, 06_CATEGORIES_CHAT, 07_STREAM_CHAT, 08_SCENE_VISUALS, 09_PLATFORM_EXAMPLES, 10_COLLECTION_PAGES and 11_VERTICAL_PREVIEWS.
 Acceptance criteria: Keep each workstream and its evidence independently readable.
 Completion evidence: Numbered workstreams have linked GitHub issues and a dedicated Project: https://github.com/users/Zanark/projects/23.
 Completion log: 2026-12-16 — Edition 01 shipped the original packs and Game Night. Edition 02 adds categories, optional rolling chat, headerless scene art, square host views, and both platform examples.

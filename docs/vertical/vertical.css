@@ -1,0 +1,9 @@
+.portrait-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); gap: 1.15rem; }
+.portrait-grid img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; }
+.portrait-grid article img { border-bottom: 1px solid var(--line); }
+.portrait-grid article p { display: flex; flex-wrap: wrap; gap: .45rem .9rem; }
+.portrait-grid article h2 { font-size: 1.2rem; }
+.portrait-intro { margin-block: 1rem 2rem; }
+.portrait-intro h1 { font-family: var(--collection-font, Georgia, serif); font-size: clamp(2.4rem, 6vw, 4.65rem); line-height: 1.05; font-weight: var(--collection-weight, 400); margin: .25em 0; }
+.portrait-main .collection-card h3 { font-weight: var(--collection-weight, 400); }
+.portrait-main { padding-bottom: 3rem; }

@@ -2,6 +2,8 @@
 
 Collections are organized into [Streaming](Streaming/README.md) and [Recording](Recording/README.md). Pick a collection card on the [gallery homepage](https://zanark.github.io/OBS-scene-gallery/) to open its scenes, Twitch and YouTube examples, download, and manual. All three current 1080p packs are Streaming releases; no dedicated Recording pack is published yet.
 
+[Vertical previews](https://zanark.github.io/OBS-scene-gallery/vertical/) shows five 9:16 collections, with fictional Twitch and YouTube examples for every scene. The portrait pages are previews, not downloadable OBS setups.
+
 | Collection | Download | Manual |
 |---|---|---|
 | **[Certz Desk: Badge Expedition](https://zanark.github.io/OBS-scene-gallery/certz-desk/)** — a starting camp, route map, study and lab layouts, practice, badge reveal, break and wrap | [ZIP](docs/certz-desk.zip) | [Illustrated PDF](docs/certz-desk/manual.pdf) |
