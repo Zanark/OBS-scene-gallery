@@ -1,0 +1,9 @@
+Status: Done
+Milestone: Arc horizontal preview pages
+Dependencies: 11_VERTICAL_PREVIEWS
+Purpose: Add the two Arc 16:9 looks to the homepage without distributing a private OBS project.
+Tasks: Publish both ten-scene galleries with sample platform views and portrait navigation.
+Acceptance criteria: Twenty scenes across two new horizontal pages; publish flattened stills only.
+Completion evidence: The gallery verifies both new cards, all scene links, dimensions, and absence of download links. Existing downloads are unchanged.
+Completion log: 2026-12-20 — Added both Arc landscape galleries to the Streaming picker.
+Issue: https://github.com/Zanark/OBS-scene-gallery/issues/12

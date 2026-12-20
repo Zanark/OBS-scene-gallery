@@ -119,7 +119,7 @@ def build(docs, previews=None):
                         f'</a><div><h2>{safe_name}</h2><p><a href="{youtube}">YouTube example</a>'
                         f'<a href="{twitch}">Twitch example</a></p></div></article>')
         back = '<a href="../../index.html">OBS Scene Gallery</a><a href="../index.html">All vertical previews</a>'
-        if slug not in ARC_TITLES:
+        if (docs / slug / "index.html").is_file():
             back += '<a href="../../' + slug + '/index.html">Horizontal collection</a>'
         detail = (f'<header class="portrait-intro" style="{pack_style}"><p class="eyebrow">VERTICAL · 9:16 · {count} SCENES</p>'
                   f'<h1>{display}</h1><p>Fictional 1080 × 1920 layouts. Open either platform example for a full portrait view.</p>'

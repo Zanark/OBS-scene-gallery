@@ -880,6 +880,10 @@ def build_gallery(out):
             f'<div><p class="eyebrow">{meta}</p><h3>{e(pack["name"])}</h3><p>{e(pack["tagline"])}</p>'
             f'<span class="collection-cta">View scenes <span aria-hidden="true">&rarr;</span></span></div></a>'
         )
+    if (out / "arc" / "01-youtube.webp").is_file():
+        # Published Arc screenshots are separate from the downloadable collection build.
+        from tools.build_arc_preview_site import build as build_arc_previews
+        collection_cards.extend(build_arc_previews(out))
     template = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     index = template.replace("<!-- PACKS -->", "\n".join(collection_cards))
     index = index.replace('"gallery.css"', f'"{asset_url(out / "gallery.css")}"')

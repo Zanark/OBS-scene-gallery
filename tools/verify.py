@@ -196,12 +196,22 @@ def check_widget_css(css, gaming):
 def check_gallery(out, html):
     streaming = html.split('<section id="streaming"', 1)[1].split('id="recording"', 1)[0]
     cards = re.findall(r'<a class="collection-card" id="([^"]+)" href="([^"]+)"', streaming)
-    assert len(cards) == len(PACKS) and {slug for slug, _ in cards} == PACKS.keys()
+    preview_only = {"arc", "arc-workshop"} if (out / "arc" / "index.html").is_file() else set()
+    assert len(cards) == len(PACKS) + len(preview_only) and {slug for slug, _ in cards} == PACKS.keys() | preview_only
     assert "<article" not in html, "The landing page lists collections, not individual scenes."
     pages = {}
     for slug, href in cards:
         page = out / slug / "index.html"
         assert href == versioned_url(out, page), slug
+        if slug in preview_only:
+            detail = page.read_text(encoding="utf-8")
+            assert detail.count("<article id=") == 10 and detail.count("YouTube example") == detail.count("Twitch example") == 10
+            assert "download" not in detail and f"../vertical/{slug}/index.html" in detail
+            for still in page.parent.glob("*.webp"):
+                assert versioned_url(page.parent, still) in detail
+                with Image.open(still) as image:
+                    assert image.size == (1280, 720) and not image.info.keys() & {"exif", "xmp", "icc_profile"}
+            continue
         font = markup.escape(TYPE_FAMILIES[PACKS[slug]["typeface"]])
         assert f'--collection-font: {font}' in streaming.split(f'id="{slug}"', 1)[1].split(">", 1)[0], slug
         pages[slug] = page.read_text(encoding="utf-8")
