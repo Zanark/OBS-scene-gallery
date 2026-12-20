@@ -1,0 +1,571 @@
+[
+  {
+    "id": 1,
+    "platform": "Twitch",
+    "category": "Art",
+    "channel": "bobross",
+    "url": "https://www.twitch.tv/bobross"
+  },
+  {
+    "id": 2,
+    "platform": "Twitch",
+    "category": "Art",
+    "channel": "sillyemy",
+    "url": "https://www.twitch.tv/sillyemy"
+  },
+  {
+    "id": 3,
+    "platform": "Twitch",
+    "category": "Art",
+    "channel": "akane_iwawwa",
+    "url": "https://www.twitch.tv/akane_iwawwa"
+  },
+  {
+    "id": 4,
+    "platform": "Twitch",
+    "category": "Art",
+    "channel": "mody81",
+    "url": "https://www.twitch.tv/mody81"
+  },
+  {
+    "id": 5,
+    "platform": "Twitch",
+    "category": "Software and Game Development",
+    "channel": "uncannyvalleyfm",
+    "url": "https://www.twitch.tv/uncannyvalleyfm"
+  },
+  {
+    "id": 6,
+    "platform": "Twitch",
+    "category": "Software and Game Development",
+    "channel": "coder2k",
+    "url": "https://www.twitch.tv/coder2k"
+  },
+  {
+    "id": 7,
+    "platform": "Twitch",
+    "category": "Software and Game Development",
+    "channel": "timbeaudet",
+    "url": "https://www.twitch.tv/timbeaudet"
+  },
+  {
+    "id": 8,
+    "platform": "Twitch",
+    "category": "Software and Game Development",
+    "channel": "smaczny",
+    "url": "https://www.twitch.tv/smaczny"
+  },
+  {
+    "id": 9,
+    "platform": "Twitch",
+    "category": "Makers & Crafting",
+    "channel": "ultia",
+    "url": "https://www.twitch.tv/ultia"
+  },
+  {
+    "id": 10,
+    "platform": "Twitch",
+    "category": "Makers & Crafting",
+    "channel": "kirsty",
+    "url": "https://www.twitch.tv/kirsty"
+  },
+  {
+    "id": 11,
+    "platform": "Twitch",
+    "category": "Makers & Crafting",
+    "channel": "vefroh",
+    "url": "https://www.twitch.tv/vefroh"
+  },
+  {
+    "id": 12,
+    "platform": "Twitch",
+    "category": "Makers & Crafting",
+    "channel": "magpiedryad",
+    "url": "https://www.twitch.tv/magpiedryad"
+  },
+  {
+    "id": 13,
+    "platform": "Twitch",
+    "category": "Chess",
+    "channel": "witty_alien",
+    "url": "https://www.twitch.tv/witty_alien"
+  },
+  {
+    "id": 14,
+    "platform": "Twitch",
+    "category": "Chess",
+    "channel": "askeldan",
+    "url": "https://www.twitch.tv/askeldan"
+  },
+  {
+    "id": 15,
+    "platform": "Twitch",
+    "category": "Chess",
+    "channel": "lumivxe",
+    "url": "https://www.twitch.tv/lumivxe"
+  },
+  {
+    "id": 16,
+    "platform": "Twitch",
+    "category": "Chess",
+    "channel": "gothamchess247",
+    "url": "https://www.twitch.tv/gothamchess247"
+  },
+  {
+    "id": 17,
+    "platform": "Twitch",
+    "category": "Science & Technology",
+    "channel": "tinytoxictofu",
+    "url": "https://www.twitch.tv/tinytoxictofu"
+  },
+  {
+    "id": 18,
+    "platform": "Twitch",
+    "category": "Science & Technology",
+    "channel": "partspeople",
+    "url": "https://www.twitch.tv/partspeople"
+  },
+  {
+    "id": 19,
+    "platform": "Twitch",
+    "category": "Science & Technology",
+    "channel": "madgamingoffice",
+    "url": "https://www.twitch.tv/madgamingoffice"
+  },
+  {
+    "id": 20,
+    "platform": "Twitch",
+    "category": "Science & Technology",
+    "channel": "topklean",
+    "url": "https://www.twitch.tv/topklean"
+  },
+  {
+    "id": 21,
+    "platform": "Twitch",
+    "category": "Retro",
+    "channel": "dennsen86",
+    "url": "https://www.twitch.tv/dennsen86"
+  },
+  {
+    "id": 22,
+    "platform": "Twitch",
+    "category": "Retro",
+    "channel": "browjey",
+    "url": "https://www.twitch.tv/browjey"
+  },
+  {
+    "id": 23,
+    "platform": "Twitch",
+    "category": "Retro",
+    "channel": "sevensins",
+    "url": "https://www.twitch.tv/sevensins"
+  },
+  {
+    "id": 24,
+    "platform": "Twitch",
+    "category": "Retro",
+    "channel": "nyamuras",
+    "url": "https://www.twitch.tv/nyamuras"
+  },
+  {
+    "id": 25,
+    "platform": "Twitch",
+    "category": "Minecraft",
+    "channel": "derzko69",
+    "url": "https://www.twitch.tv/derzko69"
+  },
+  {
+    "id": 26,
+    "platform": "Twitch",
+    "category": "Minecraft",
+    "channel": "castcrafter",
+    "url": "https://www.twitch.tv/castcrafter"
+  },
+  {
+    "id": 27,
+    "platform": "Twitch",
+    "category": "Minecraft",
+    "channel": "sb737",
+    "url": "https://www.twitch.tv/sb737"
+  },
+  {
+    "id": 28,
+    "platform": "Twitch",
+    "category": "Minecraft",
+    "channel": "xxxthefocusxxx",
+    "url": "https://www.twitch.tv/xxxthefocusxxx"
+  },
+  {
+    "id": 29,
+    "platform": "Twitch",
+    "category": "Tabletop",
+    "channel": "baniakbaniaka",
+    "url": "https://www.twitch.tv/baniakbaniaka"
+  },
+  {
+    "id": 30,
+    "platform": "Twitch",
+    "category": "Tabletop",
+    "channel": "sly_flourish",
+    "url": "https://www.twitch.tv/sly_flourish"
+  },
+  {
+    "id": 31,
+    "platform": "Twitch",
+    "category": "Tabletop",
+    "channel": "rolporlaesperanza",
+    "url": "https://www.twitch.tv/rolporlaesperanza"
+  },
+  {
+    "id": 32,
+    "platform": "Twitch",
+    "category": "Tabletop",
+    "channel": "lecerclejdr",
+    "url": "https://www.twitch.tv/lecerclejdr"
+  },
+  {
+    "id": 33,
+    "platform": "Twitch",
+    "category": "Talk Shows & Podcasts",
+    "channel": "loui5ng",
+    "url": "https://www.twitch.tv/loui5ng"
+  },
+  {
+    "id": 34,
+    "platform": "Twitch",
+    "category": "Talk Shows & Podcasts",
+    "channel": "otplol_",
+    "url": "https://www.twitch.tv/otplol_"
+  },
+  {
+    "id": 35,
+    "platform": "Twitch",
+    "category": "Talk Shows & Podcasts",
+    "channel": "lodoniri",
+    "url": "https://www.twitch.tv/lodoniri"
+  },
+  {
+    "id": 36,
+    "platform": "Twitch",
+    "category": "Talk Shows & Podcasts",
+    "channel": "nudomedia",
+    "url": "https://www.twitch.tv/nudomedia"
+  },
+  {
+    "id": 37,
+    "platform": "Twitch",
+    "category": "Just Chatting",
+    "channel": "t2x2",
+    "url": "https://www.twitch.tv/t2x2"
+  },
+  {
+    "id": 38,
+    "platform": "Twitch",
+    "category": "Just Chatting",
+    "channel": "ravshann",
+    "url": "https://www.twitch.tv/ravshann"
+  },
+  {
+    "id": 39,
+    "platform": "Twitch",
+    "category": "Just Chatting",
+    "channel": "qoqsik",
+    "url": "https://www.twitch.tv/qoqsik"
+  },
+  {
+    "id": 40,
+    "platform": "Twitch",
+    "category": "Just Chatting",
+    "channel": "5opka",
+    "url": "https://www.twitch.tv/5opka"
+  },
+  {
+    "id": 41,
+    "platform": "Twitch",
+    "category": "GeoGuessr",
+    "channel": "dorozea",
+    "url": "https://www.twitch.tv/dorozea"
+  },
+  {
+    "id": 42,
+    "platform": "Twitch",
+    "category": "GeoGuessr",
+    "channel": "liminhag0d",
+    "url": "https://www.twitch.tv/liminhag0d"
+  },
+  {
+    "id": 43,
+    "platform": "Twitch",
+    "category": "GeoGuessr",
+    "channel": "misterjday",
+    "url": "https://www.twitch.tv/misterjday"
+  },
+  {
+    "id": 44,
+    "platform": "Twitch",
+    "category": "GeoGuessr",
+    "channel": "kodiak1777",
+    "url": "https://www.twitch.tv/kodiak1777"
+  },
+  {
+    "id": 45,
+    "platform": "YouTube",
+    "category": "Art",
+    "channel": "Wingedcanvas",
+    "url": "https://www.youtube.com/watch?v=3Q1b9_Qm1pU",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 46,
+    "platform": "YouTube",
+    "category": "Code",
+    "channel": "TheCodingTrain",
+    "url": "https://www.youtube.com/watch?v=KRDJAHArqaw",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 47,
+    "platform": "YouTube",
+    "category": "Garage",
+    "channel": "lowbuckgarage",
+    "url": "https://www.youtube.com/watch?v=nD_FSucEQ2s",
+    "broadcast": false,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 48,
+    "platform": "YouTube",
+    "category": "Chess",
+    "channel": "ChessDojo",
+    "url": "https://www.youtube.com/watch?v=dDl7npjN94I",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 49,
+    "platform": "YouTube",
+    "category": "Music production",
+    "channel": "VenusTheory",
+    "url": "https://www.youtube.com/watch?v=kkRbeJJmzZ0",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 50,
+    "platform": "YouTube",
+    "category": "Electronics",
+    "channel": "Adafruit",
+    "url": "https://www.youtube.com/watch?v=wKAqwgeUV6I",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 51,
+    "platform": "YouTube",
+    "category": "Woodworking",
+    "channel": "woodwhisperer",
+    "url": "https://www.youtube.com/watch?v=bmeQIVlKTko",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 52,
+    "platform": "YouTube",
+    "category": "3D printing",
+    "channel": "3DPrintingNerd",
+    "url": "https://www.youtube.com/watch?v=NMvJ25rnIzk",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 53,
+    "platform": "YouTube",
+    "category": "Astronomy",
+    "channel": "VirtualTelescope",
+    "url": "https://www.youtube.com/watch?v=nWfEluv5SpY",
+    "broadcast": false,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 54,
+    "platform": "YouTube",
+    "category": "Streaming production",
+    "channel": "EposVox",
+    "url": "https://www.youtube.com/watch?v=_PAtVaY6HDY",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 55,
+    "platform": "YouTube",
+    "category": "Language",
+    "channel": "JapaneseAmmowithMisa",
+    "url": "https://www.youtube.com/watch?v=WYYaf711IEM",
+    "broadcast": false,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 56,
+    "platform": "YouTube",
+    "category": "Watercolor",
+    "channel": "TheFrugalCrafter",
+    "url": "https://www.youtube.com/watch?v=v_Stbd09OsI",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 57,
+    "platform": "YouTube",
+    "category": "Robotics",
+    "channel": "JamesBruton",
+    "url": "https://www.youtube.com/watch?v=4uUD2EqSNWQ",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 58,
+    "platform": "YouTube",
+    "category": "Knitting",
+    "channel": "VeryPinkKnits",
+    "url": "https://www.youtube.com/watch?v=svWYD60vytI",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 59,
+    "platform": "YouTube",
+    "category": "Miniatures",
+    "channel": "MonumentHobbies",
+    "url": "https://www.youtube.com/watch?v=W5UZKzId6H8",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 60,
+    "platform": "YouTube",
+    "category": "Flight simulation",
+    "channel": "V1Simulations",
+    "url": "https://www.youtube.com/watch?v=CDZT1PzS5TU",
+    "broadcast": false,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 61,
+    "platform": "YouTube",
+    "category": "Game dev",
+    "channel": "PirateSoftware",
+    "url": "https://www.youtube.com/watch?v=0_C1W6GpMUo",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 62,
+    "platform": "YouTube",
+    "category": "Podcast",
+    "channel": "ThePrimeagen",
+    "url": "https://www.youtube.com/watch?v=JjHFubUPLV0",
+    "broadcast": false,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 63,
+    "platform": "YouTube",
+    "category": "Cooking",
+    "channel": "ChefJeanPierre",
+    "url": "https://www.youtube.com/watch?v=jdJJXA7xiUw",
+    "broadcast": false,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 64,
+    "platform": "YouTube",
+    "category": "Design",
+    "channel": "TheFutur",
+    "url": "https://www.youtube.com/watch?v=-joIfKmSpMQ",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 65,
+    "platform": "YouTube",
+    "category": "Sewing",
+    "channel": "SewSewLive",
+    "url": "https://www.youtube.com/watch?v=c4y2SrOx0bo",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 66,
+    "platform": "YouTube",
+    "category": "Pottery",
+    "channel": "FlorianGadsby",
+    "url": "https://www.youtube.com/watch?v=Gw6TPwEkE_o",
+    "broadcast": false,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 67,
+    "platform": "YouTube",
+    "category": "Music performance",
+    "channel": "NahreSol",
+    "url": "https://www.youtube.com/watch?v=ToO7OXDiV04",
+    "broadcast": false,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 68,
+    "platform": "YouTube",
+    "category": "Weather",
+    "channel": "RyanHallYall",
+    "url": "https://www.youtube.com/watch?v=qSg9LL-lB3s",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 69,
+    "platform": "YouTube",
+    "category": "Co-working",
+    "channel": "StudyMD",
+    "url": "https://www.youtube.com/watch?v=9VcdqwYfwBo",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 70,
+    "platform": "YouTube",
+    "category": "Scale modeling",
+    "channel": "NightShiftScaleModels",
+    "url": "https://www.youtube.com/watch?v=_huUJ6hKjZ4",
+    "broadcast": false,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 71,
+    "platform": "YouTube",
+    "category": "Photography",
+    "channel": "AnthonyMorganti",
+    "url": "https://www.youtube.com/watch?v=s68vaF9O8W8",
+    "broadcast": false,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 72,
+    "platform": "YouTube",
+    "category": "Espresso",
+    "channel": "LanceHedrick",
+    "url": "https://www.youtube.com/watch?v=loge7RaUfxI",
+    "broadcast": true,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  },
+  {
+    "id": 73,
+    "platform": "YouTube",
+    "category": "Plant care",
+    "channel": "SheffieldMadePlants",
+    "url": "https://www.youtube.com/watch?v=j3m2h-I3qNI",
+    "broadcast": false,
+    "frame_kind": "YouTube CDN midpoint still (hq2)"
+  }
+]

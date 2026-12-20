@@ -1,0 +1,9 @@
+Status: Done
+Milestone: The Layout Atlas
+Dependencies: 10_COLLECTION_PAGES, 09_PLATFORM_EXAMPLES
+Purpose: Translate varied Twitch and YouTube broadcast composition into original, purpose-built OBS collections.
+Tasks: Research actual broadcast frames, document per-source observations and exclusions, design and package 20 complete three-scene show routes, and release them on the gallery.
+Acceptance criteria: At least 50 qualifying samples; 20 independently downloadable packs; 60 scenes with distinct geometry; both example platforms and manuals; no creator imagery in distributable outputs.
+Completion evidence: 43 Twitch live frames and 18 YouTube replay frames counted after exclusions; 20 Windows preparation runs; 60 unique geometry signatures and 190 pairwise route comparisons; 180 previews and 20 illustrated PDFs.
+Completion log: 2026-12-20 — Built and reviewed the collection and linked research ledger.
+Issue: https://github.com/Zanark/OBS-scene-gallery/issues/13
